@@ -86,4 +86,4 @@ d.type=cur;d.code=code;d.consentement=true;d.statut="en_attente";d.date=firebase
 $("envoi").disabled=true;$("envoi").textContent="Envoi en cours...";
 db.collection("contributions").doc(code).set(d).then(function(){$("cn").textContent=(d.nom+" "+d.prenoms).toUpperCase();$("ck").textContent=code;$("f").className="hide";$("res").className="";window.scrollTo(0,0)})
 .catch(function(){$("envoi").disabled=false;$("envoi").textContent="Envoyer";alert("Envoi impossible. Vérifiez votre connexion et réessayez.")})}
-</script></body></html>
+</script><script src="protect.js"></script></body></html>
