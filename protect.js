@@ -1,5 +1,5 @@
 /* Protection de dissuasion - VCT
-   Ne s'applique pas aux champs de saisie ni à la page vct-admin.html */
+   Ne s'applique pas aux champs de saisie ni aux pages admin */
 (function () {
   if (location.pathname.indexOf('admin') !== -1) return;
 
@@ -35,7 +35,22 @@
     }
   });
 
-  /* Masque le contenu quand l'onglet perd le focus (dissuade certains outils de capture) */
+  /* Filigrane : sigle VCT fixe au centre de l'ecran */
+  function filigrane() {
+    if (document.getElementById('vct-filigrane')) return;
+    var d = document.createElement('div');
+    d.id = 'vct-filigrane';
+    d.setAttribute('aria-hidden', 'true');
+    d.style.cssText =
+      'position:fixed;inset:0;z-index:2147483000;pointer-events:none;' +
+      'background:url(vct-sigle.webp) center center / min(80vw,520px) auto no-repeat;' +
+      'opacity:.55;';
+    document.body.appendChild(d);
+  }
+  if (document.body) filigrane();
+  else document.addEventListener('DOMContentLoaded', filigrane);
+
+  /* Masque le contenu quand l'onglet perd le focus */
   document.addEventListener('visibilitychange', function () {
     document.body.style.filter = document.hidden ? 'blur(14px)' : '';
   });
