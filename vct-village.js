@@ -1,44 +1,54 @@
-/* VCT : rattache chaque nouvelle donnée au village courant (villageId).
-   Ne remplace jamais un villageId déjà présent. Sans danger : en cas de souci, rien n'est modifié. */
+/* VCT - Ajoute villageId aux nouvelles données (enrolements, contributions, annonces, hebergements, reservations).
+   Village = ?village=identifiant dans le lien, sinon danyi-todome-darave. Ne remplace jamais un villageId existant. */
 (function () {
-  var VID = "danyi-todome-darave";
+  var DEFAUT = 'danyi-todome-darave';
   var COLS = { enrolements: 1, contributions: 1, annonces: 1, hebergements: 1, reservations: 1 };
-  window.VCT_VILLAGE_ID = window.VCT_VILLAGE_ID || VID;
+
+  function vid() {
+    try {
+      var v = new URLSearchParams(location.search).get('village');
+      if (v && /^[a-z0-9-]{3,60}$/.test(v)) return v;
+    } catch (e) {}
+    return DEFAUT;
+  }
 
   function ajoute(d) {
-    try {
-      if (d && typeof d === "object" && !Array.isArray(d) && !d.villageId) {
-        var c = {}, k;
-        for (k in d) { if (Object.prototype.hasOwnProperty.call(d, k)) c[k] = d[k]; }
-        c.villageId = window.VCT_VILLAGE_ID;
-        return c;
-      }
-    } catch (e) {}
+    if (d && typeof d === 'object' && !Array.isArray(d) && !('villageId' in d)) {
+      var c = {};
+      for (var k in d) { if (Object.prototype.hasOwnProperty.call(d, k)) c[k] = d[k]; }
+      c.villageId = vid();
+      return c;
+    }
     return d;
   }
 
   function patch() {
     try {
-      var F = window.firebase;
-      if (!F || !F.firestore || !F.firestore.DocumentReference || !F.firestore.CollectionReference) return false;
-      var D = F.firestore.DocumentReference.prototype;
-      var C = F.firestore.CollectionReference.prototype;
-      if (D.__vct) return true;
-      var s = D.set, a = C.add;
-      D.set = function (d, o) {
-        try { if (this.parent && COLS[this.parent.id]) d = ajoute(d); } catch (e) {}
-        return s.call(this, d, o);
+      var f = window.firebase;
+      if (!f || !f.firestore || !f.firestore.DocumentReference || !f.firestore.CollectionReference) return false;
+      var DR = f.firestore.DocumentReference.prototype;
+      var CR = f.firestore.CollectionReference.prototype;
+      if (DR.__vctVillage) return true;
+      var set = DR.set;
+      DR.set = function (data, opts) {
+        var col = this.parent && this.parent.id;
+        if (COLS[col]) data = ajoute(data);
+        return opts === undefined ? set.call(this, data) : set.call(this, data, opts);
       };
-      C.add = function (d) {
-        try { if (COLS[this.id]) d = ajoute(d); } catch (e) {}
-        return a.call(this, d);
+      var add = CR.add;
+      CR.add = function (data) {
+        if (COLS[this.id]) data = ajoute(data);
+        return add.call(this, data);
       };
-      D.__vct = true;
+      DR.__vctVillage = true;
       return true;
-    } catch (e) { return false; }
+    } catch (e) {
+      return false;
+    }
   }
 
   if (!patch()) {
-    var n = 0, t = setInterval(function () { n++; if (patch() || n > 40) clearInterval(t); }, 250);
+    document.addEventListener('DOMContentLoaded', patch);
+    window.addEventListener('load', patch);
   }
 })();
