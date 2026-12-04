@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Les familles – VCT Mémoire de nos ancêtres</title>
+<meta name="description" content="Les familles et les ancêtres de Danyi Todomé Daravé, publiés avec l’accord des familles.">
+<style>
+:root{--vf:#14452f;--v:#1f6b3a;--or:#c9a227;--fond:#f3f7f3;--t:#1b2a21;--doux:#4d5e54}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--t);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;line-height:1.55;padding-bottom:env(safe-area-inset-bottom,0px)}
+header{background:var(--vf);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 20px}
+header a{color:#e9d9a0;text-decoration:none;font-size:15px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:27px;line-height:1.2;margin:10px 0 6px}
+header p{margin:0;color:#e4efe7}
+main{max-width:42em;margin:0 auto;padding:18px 16px 10px}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input,select{width:100%;padding:12px;border:1px solid #b9c9bd;border-radius:6px;font-size:16px;font-family:inherit;color:var(--t);background:#fff}
+input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+#compte{font-weight:600;margin:14px 0 6px}
+.famille{margin:18px 0 0}
+.famille h2{font-family:Georgia,"Times New Roman",serif;font-size:22px;color:var(--vf);margin:0 0 2px}
+.quartier{font-size:14px;color:var(--doux);margin:0 0 8px}
+.personne{background:#fff;border-left:5px solid var(--v);padding:12px 16px;margin:0 0 10px}
+.personne h3{font-size:18px;margin:0 0 2px}
+.dates{color:var(--doux);margin:0 0 6px;font-size:15px}
+.ligne{margin:2px 0;font-size:15px}
+.tag{display:inline-block;font-size:13px;background:#f5ecc7;border-left:4px solid var(--or);padding:2px 8px;margin-top:6px}
+.vide{background:#fff;border-left:5px solid var(--or);padding:14px 16px;margin:16px 0}
+.bouton{display:inline-block;background:var(--v);color:#fff;text-decoration:none;font-weight:600;padding:13px 20px;border-radius:6px;margin-top:8px}
+.erreur{border-left:5px solid #8a2b2b;background:#fff;color:#7a1f1f;padding:10px 14px;margin:16px 0}
+footer{max-width:42em;margin:0 auto;padding:14px 20px 30px;font-size:14px;color:var(--doux)}
+footer a{color:var(--v)}
+</style>
+</head>
+<body>
+<header>
+  <a href="vct-memoire.html">← Retour à la page Mémoire</a>
+  <h1>Les familles</h1>
+  <p>Publiées avec l’accord des familles.</p>
+</header>
+
+<main>
+  <label for="quartier">Quartier</label>
+  <select id="quartier"><option value="">Tous les quartiers</option></select>
+  <label for="recherche">Chercher un nom ou une famille</label>
+  <input id="recherche" type="search" maxlength="60" autocomplete="off">
+  <p id="compte"></p>
+  <div id="liste">Chargement...</div>
+</main>
+
+<footer>
+  <p>Une erreur ou un souhait de retrait ? Écrivez-nous sur <a href="https://wa.me/22890198565?text=Bonjour%2C%20je%20souhaite%20corriger%20ou%20retirer%20une%20fiche%20de%20la%20M%C3%A9moire%20de%20nos%20anc%C3%AAtres.">WhatsApp</a>.</p>
+  <p>Village Connect Togo – Ensemble, connectons nos villages.</p>
+</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyAQDquVqKsi0ZlE5_ZpDd_OOj36JxqlMLk",
+  authDomain: "danyi-todome-darave.firebaseapp.com",
+  projectId: "danyi-todome-darave",
+  storageBucket: "danyi-todome-darave.firebasestorage.app",
+  messagingSenderId: "67769445358",
+  appId: "1:67769445358:web:634e48fc3af89dd56abcff"
+});
+var db = firebase.firestore();
+var PERSONNES = [];
+
+function $(id){ return document.getElementById(id); }
+function el(tag, cls, txt){
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (txt !== undefined) e.textContent = txt;
+  return e;
+}
+function villageCourant(){
+  var m = /[?&]village=([a-z0-9-]+)/.exec(location.search);
+  return m ? m[1] : "danyi-todome-darave";
+}
+function norm(s){
+  return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+}
+
+function charger(){
+  db.collection("memoire_publique").where("villageId", "==", villageCourant()).get().then(function(snap){
+    PERSONNES = [];
+    snap.forEach(function(d){ PERSONNES.push(d.data()); });
+    remplirQuartiers();
+    rendre();
+  }).catch(function(){
+    $("liste").textContent = "";
+    $("liste").appendChild(el("p", "erreur", "Chargement impossible. Vérifiez votre connexion et réessayez."));
+  });
+}
+
+function remplirQuartiers(){
+  var vus = {};
+  PERSONNES.forEach(function(p){ if (p.quartier) vus[p.quartier] = true; });
+  var s = $("quartier");
+  Object.keys(vus).sort().forEach(function(q){
+    var o = el("option", "", q);
+    o.value = q;
+    s.appendChild(o);
+  });
+}
+
+function dates(p){
+  var n = p.naissance, d = p.deces;
+  if (p.vivant === "oui") return n ? "Né(e) en " + n : "Vivant(e)";
+  if (n && d) return n + " – " + d;
+  if (n) return "Né(e) en " + n + ", décédé(e)";
+  if (d) return "Décédé(e) en " + d;
+  return "Décédé(e)";
+}
+
+function carte(p){
+  var c = el("article", "personne");
+  c.appendChild(el("h3", "", (p.prenoms || "") + " " + String(p.nom || "").toUpperCase()));
+  c.appendChild(el("p", "dates", dates(p)));
+  [["pere","Père"],["mere","Mère"],["conjoint","Conjoint(e)"]].forEach(function(x){
+    if (p[x[0]]){
+      var l = el("p", "ligne");
+      l.appendChild(el("strong", "", x[1] + " : "));
+      l.appendChild(document.createTextNode(p[x[0]]));
+      c.appendChild(l);
+    }
+  });
+  if (p.remarques) c.appendChild(el("p", "ligne", p.remarques));
+  if (p.incertain) c.appendChild(el("span", "tag", "Information incertaine"));
+  return c;
+}
+
+function rendre(){
+  var q = $("quartier").value;
+  var r = norm($("recherche").value);
+  var liste = $("liste");
+  liste.textContent = "";
+
+  if (!PERSONNES.length){
+    var v = el("div", "vide");
+    v.appendChild(el("p", "", "Aucune fiche n’est encore publiée. Les premières familles arrivent bientôt."));
+    var a = el("a", "bouton", "Proposer ma famille");
+    a.href = "vct-famille.html";
+    v.appendChild(a);
+    liste.appendChild(v);
+    $("compte").textContent = "";
+    return;
+  }
+
+  var filtrees = PERSONNES.filter(function(p){
+    if (q && p.quartier !== q) return false;
+    if (r && norm(p.nom + " " + p.prenoms + " " + p.famille).indexOf(r) === -1) return false;
+    return true;
+  });
+
+  var groupes = {};
+  filtrees.forEach(function(p){
+    var cle = norm(p.famille) || "sans-famille";
+    if (!groupes[cle]) groupes[cle] = { nom: p.famille || "Famille non précisée", quartier: p.quartier || "", gens: [] };
+    groupes[cle].gens.push(p);
+  });
+  var cles = Object.keys(groupes).sort();
+  $("compte").textContent = filtrees.length + " personne(s) dans " + cles.length + " famille(s)";
+
+  if (!filtrees.length){
+    liste.appendChild(el("p", "vide", "Aucun résultat pour cette recherche."));
+    return;
+  }
+  cles.forEach(function(k){
+    var g = groupes[k];
+    g.gens.sort(function(a, b){
+      var x = parseInt(a.naissance, 10) || 9999, y = parseInt(b.naissance, 10) || 9999;
+      return x - y;
+    });
+    var s = el("section", "famille");
+    s.appendChild(el("h2", "", "Famille " + g.nom));
+    if (g.quartier) s.appendChild(el("p", "quartier", "Quartier " + g.quartier));
+    g.gens.forEach(function(p){ s.appendChild(carte(p)); });
+    liste.appendChild(s);
+  });
+}
+
+$("quartier").addEventListener("change", rendre);
+$("recherche").addEventListener("input", rendre);
+charger();
+</script>
+<script src="protect.js" defer></script>
+</body>
+</html>
