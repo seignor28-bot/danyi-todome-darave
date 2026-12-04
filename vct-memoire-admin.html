@@ -82,6 +82,13 @@ var db = firebase.firestore();
 var auth = firebase.auth();
 var COLLECTION = "memoire_propositions";
 var STATUTS = { en_attente: "en attente", valide: "validée(s)", refuse: "refusée(s)" };
+var PUBLICS = ["code","nom","prenoms","sexe","vivant","naissance","deces","pere","mere","conjoint","famille","quartier","remarques","incertain","villageId"];
+function versPublic(d){
+  var o = {};
+  PUBLICS.forEach(function(k){ if (d[k] !== undefined) o[k] = d[k]; });
+  return o;
+}
+function pubRef(code){ return db.collection("memoire_publique").doc(code); }
 var AFFICHAGE = [["nom","Nom"],["prenoms","Prénoms"],["sexe","Sexe"],["vivant","Vivant"],["naissance","Naissance"],["deces","Décès"],["pere","Père"],["mere","Mère"],["conjoint","Conjoint(e)"],["famille","Famille"],["quartier","Quartier"],["remarques","Remarques"]];
 
 function $(id){ return document.getElementById(id); }
@@ -174,7 +181,7 @@ function carte(d){
 
   if (d.statut !== "valide") c.appendChild(bouton("Valider", "", function(){ valider(d); }));
   c.appendChild(bouton("Corriger", "clair", function(){ corriger(d, c); }));
-  if (d.statut !== "refuse") c.appendChild(bouton("Refuser", "danger", function(){ maj(d.code, { statut: "refuse", publie: false }); }));
+  if (d.statut !== "refuse") c.appendChild(bouton("Refuser", "danger", function(){ refuser(d); }));
   c.appendChild(bouton("Supprimer", "danger", function(){ supprimer(d); }));
   return c;
 }
@@ -198,17 +205,51 @@ function valider(d){
   if (d.vivant === "oui"){
     publie = window.confirm("Cette personne est vivante. Confirmez-vous avoir son autorisation de publication ?");
   }
-  maj(d.code, {
+  msg("");
+  var champs = {
     statut: "valide",
     publie: publie,
     dateValidation: firebase.firestore.FieldValue.serverTimestamp()
+  };
+  var etape = publie ? pubRef(d.code).set(versPublic(d)) : Promise.resolve();
+  etape.then(function(){
+    return db.collection(COLLECTION).doc(d.code).update(champs);
+  }).then(function(){
+    if (!publie) return pubRef(d.code).delete();
+  }).then(charger).catch(function(){
+    msg("Validation impossible. Réessayez.");
+  });
+}
+
+function refuser(d){
+  msg("");
+  db.collection(COLLECTION).doc(d.code).update({ statut: "refuse", publie: false }).then(function(){
+    return pubRef(d.code).delete();
+  }).then(charger).catch(function(){
+    msg("Modification impossible. Réessayez.");
+  });
+}
+
+function enregistrerCorrection(d, m){
+  msg("");
+  db.collection(COLLECTION).doc(d.code).update(m).then(function(){
+    if (d.statut === "valide" && d.publie){
+      var n = {};
+      Object.keys(d).forEach(function(k){ n[k] = d[k]; });
+      Object.keys(m).forEach(function(k){ n[k] = m[k]; });
+      return pubRef(d.code).set(versPublic(n));
+    }
+  }).then(charger).catch(function(){
+    msg("Modification impossible. Réessayez.");
   });
 }
 
 function supprimer(d){
   if (!window.confirm("Supprimer définitivement la proposition " + d.code + " ?")) return;
   msg("");
-  db.collection(COLLECTION).doc(d.code).delete().then(charger).catch(function(){
+  db.collection(COLLECTION).doc(d.code).delete().then(function(){
+    return pubRef(d.code).delete();
+  }).then(charger).catch(function(){
     msg("Suppression impossible. Réessayez.");
   });
 }
@@ -245,7 +286,7 @@ function corriger(d, c){
     var m = {};
     Object.keys(saisies).forEach(function(k){ m[k] = saisies[k].value.trim(); });
     if (!m.nom || !m.prenoms){ msg("Le nom et les prénoms sont obligatoires."); return; }
-    maj(d.code, m);
+    enregistrerCorrection(d, m);
   }));
   c.appendChild(bouton("Annuler", "clair", charger));
 }
