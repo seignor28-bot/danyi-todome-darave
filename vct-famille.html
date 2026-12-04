@@ -124,6 +124,11 @@ var QUARTIERS = ["N'KOUVI","AKPA","KOSSIFI","NYABI","DAKOUKOSSI","AKLOBOE","NOUA
 function $(id){ return document.getElementById(id); }
 function val(id){ return $(id).value.trim(); }
 
+function villageCourant(){
+  var m = /[?&]village=([a-z0-9-]+)/.exec(location.search);
+  return m ? m[1] : "danyi-todome-darave";
+}
+
 (function remplirQuartiers(){
   var s = $("quartier");
   var o = document.createElement("option");
@@ -174,6 +179,7 @@ function envoyer(){
     type: "personne",
     statut: "en_attente",
     consentement: true,
+    villageId: villageCourant(),
     date: firebase.firestore.FieldValue.serverTimestamp(),
     declarantNom: val("declarantNom"),
     declarantWhatsapp: val("declarantWhatsapp"),
