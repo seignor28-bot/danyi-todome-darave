@@ -26,3 +26,17 @@ else{nav.appendChild(e1);nav.appendChild(e2);}
 add();
 setInterval(add,1000);
 })();
+(function(){
+function addMem(){
+var ann=document.getElementById('vct-m-annonces');
+if(!ann||document.getElementById('vct-m-memoire'))return;
+var b=document.createElement('button');
+b.id='vct-m-memoire';
+b.className=ann.className;
+b.textContent='Mémoire';
+b.addEventListener('click',function(){location.href='vct-memoire.html';});
+ann.parentNode.insertBefore(b,ann.nextSibling);
+}
+addMem();
+setInterval(addMem,1000);
+})();
