@@ -8,27 +8,41 @@
 <style>
 :root{--vf:#14452f;--v:#1f6b3a;--or:#c9a227;--fond:#f3f7f3;--t:#1b2a21;--doux:#4d5e54}
 *{box-sizing:border-box}
-body{margin:0;background:var(--fond);color:var(--t);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;line-height:1.55;padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--fond);color:var(--t);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
 header{background:var(--vf);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 20px}
 header a{color:#e9d9a0;text-decoration:none;font-size:15px}
 h1{font-family:Georgia,"Times New Roman",serif;font-size:27px;line-height:1.2;margin:10px 0 6px}
 header p{margin:0;color:#e4efe7}
-main{max-width:42em;margin:0 auto;padding:18px 16px 10px}
+main{max-width:42em;margin:0 auto;padding:18px 16px}
 label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
-input,select{width:100%;padding:12px;border:1px solid #b9c9bd;border-radius:6px;font-size:16px;font-family:inherit;color:var(--t);background:#fff}
-input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
-#compte{font-weight:600;margin:14px 0 6px}
+input,select{width:100%;padding:12px;border:1px solid #b9c9bd;border-radius:8px;font-size:16px;font-family:inherit;background:#fff;color:var(--t)}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+#compte{font-weight:600;margin:14px 0 0}
 .famille{margin:18px 0 0}
 .famille h2{font-family:Georgia,"Times New Roman",serif;font-size:22px;color:var(--vf);margin:0 0 2px}
 .quartier{font-size:14px;color:var(--doux);margin:0 0 8px}
-.personne{background:#fff;border-left:5px solid var(--v);padding:12px 16px;margin:0 0 10px}
+.personne{background:#fff;border-left:5px solid var(--v);padding:12px 14px;margin:0 0 10px;border-radius:0 8px 8px 0}
 .personne h3{font-size:18px;margin:0 0 2px}
-.dates{color:var(--doux);margin:0 0 6px;font-size:15px}
+.dates{color:var(--doux);margin:0 0 4px;font-size:15px}
 .ligne{margin:2px 0;font-size:15px}
-.tag{display:inline-block;font-size:13px;background:#f5ecc7;border-left:4px solid var(--or);padding:2px 8px;margin-top:6px}
+.tag{display:inline-block;font-size:13px;background:#f5ecc7;border-left:4px solid var(--or);padding:2px 8px;margin:6px 0 0}
 .vide{background:#fff;border-left:5px solid var(--or);padding:14px 16px;margin:16px 0}
-.bouton{display:inline-block;background:var(--v);color:#fff;text-decoration:none;font-weight:600;padding:13px 20px;border-radius:6px;margin-top:8px}
-.erreur{border-left:5px solid #8a2b2b;background:#fff;color:#7a1f1f;padding:10px 14px;margin:16px 0}
+.bouton{display:inline-block;background:var(--v);color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:600;font-size:16px;border:0;cursor:pointer;font-family:inherit}
+.bouton-arbre{background:#fff;color:var(--vf);border:2px solid var(--v);padding:9px 14px;font-size:15px;margin-top:10px}
+.erreur{border-left:5px solid #b3261e;background:#fff;color:#8a2b2b;padding:14px 16px;margin:16px 0}
+.arbre{margin-top:12px;border-top:1px dashed #b9c9bd;padding-top:12px}
+.arbre-defile{overflow-x:auto;max-width:100%;padding-bottom:8px}
+.arb-rang{display:flex;justify-content:center;gap:10px;min-width:max-content;margin:0 auto}
+.arb-lien{width:2px;height:18px;background:var(--or);margin:0 auto}
+.arb-boite{background:#fff;border:2px solid var(--v);border-radius:8px;padding:8px 10px;width:150px;text-align:center}
+.arb-moi{background:var(--vf);border-color:var(--or);color:#fff}
+.arb-moi .arb-role,.arb-moi .arb-dates{color:#e4efe7}
+.arb-role{font-size:13px;color:var(--doux);margin:0 0 2px}
+.arb-nom{font-weight:700;font-size:15px;line-height:1.3;word-wrap:break-word}
+.arb-dates{font-size:13px;color:var(--doux)}
+.arb-vide{border-style:dashed;border-color:var(--or)}
+.arb-alerte{font-size:12px;color:#8a2b2b;margin-top:4px}
+.arb-note{font-size:13px;color:var(--doux);text-align:center;margin:0;padding:6px 0}
 footer{max-width:42em;margin:0 auto;padding:14px 20px 30px;font-size:14px;color:var(--doux)}
 footer a{color:var(--v)}
 </style>
@@ -50,7 +64,7 @@ footer a{color:var(--v)}
 </main>
 
 <footer>
-  <p>Une erreur ou un souhait de retrait ? Écrivez-nous sur <a href="https://wa.me/22890198565?text=Bonjour%2C%20je%20souhaite%20corriger%20ou%20retirer%20une%20fiche%20de%20la%20M%C3%A9moire%20de%20nos%20anc%C3%AAtres.">WhatsApp</a>.</p>
+  <p>Une erreur ou un souhait de retrait ? Écrivez-nous sur <a href="https://wa.me/22890198565?text=Bonjour%2C%20je%20souhaite%20corriger%20ou%20retirer%20une%20fiche%20sur%20la%20page%20des%20familles%20VCT.">WhatsApp</a>.</p>
   <p>Village Connect Togo – Ensemble, connectons nos villages.</p>
 </footer>
 
@@ -58,12 +72,12 @@ footer a{color:var(--v)}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 firebase.initializeApp({
-  apiKey: "AIzaSyAQDquVqKsi0ZlE5_ZpDd_OOj36JxqlMLk",
+  apiKey: "AIzaSyAQDquVqKsi0ZlE5_ZpDd_0Oj36JxqlMLk",
   authDomain: "danyi-todome-darave.firebaseapp.com",
   projectId: "danyi-todome-darave",
   storageBucket: "danyi-todome-darave.firebasestorage.app",
-  messagingSenderId: "67769445358",
-  appId: "1:67769445358:web:634e48fc3af89dd56abcff"
+  messagingSenderId: "67709445358",
+  appId: "1:67709445358:web:634e48fc3af89dd56abcff"
 });
 var db = firebase.firestore();
 var PERSONNES = [];
@@ -80,9 +94,92 @@ function villageCourant(){
   return m ? m[1] : "danyi-todome-darave";
 }
 function norm(s){
-  return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+  return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
+}
+function estOui(v){
+  var s = String(v).toLowerCase();
+  return v === true || s === "oui" || s === "true" || s === "vivant" || s === "vivante";
+}
+function nomComplet(p){
+  return ((p.prenoms || "") + " " + (p.nom || "")).trim();
+}
+function cles(p){
+  return [norm((p.prenoms || "") + " " + (p.nom || "")), norm((p.nom || "") + " " + (p.prenoms || ""))];
+}
+function dates(p){
+  var n = p.naissance ? String(p.naissance) : "?";
+  if (estOui(p.vivant)) return n + " – vivant(e)";
+  return n + " – " + (p.deces ? String(p.deces) : "?");
 }
 
+/* ---- Liens entre les fiches (par le nom écrit) ---- */
+function trouver(nom, exclure){
+  var n = norm(nom);
+  if (!n) return null;
+  for (var i = 0; i < PERSONNES.length; i++){
+    var p = PERSONNES[i];
+    if (p === exclure) continue;
+    if (cles(p).indexOf(n) > -1) return p;
+  }
+  return null;
+}
+function enfantsDe(p){
+  var ks = cles(p), res = [];
+  if (!ks[0]) return res;
+  PERSONNES.forEach(function(q){
+    if (q === p) return;
+    if (ks.indexOf(norm(q.pere)) > -1 || ks.indexOf(norm(q.mere)) > -1) res.push(q);
+  });
+  return res;
+}
+
+/* ---- Dessin de l'arbre ---- */
+function boite(titre, p, nomTexte, cls){
+  var b = el("div", "arb-boite" + (cls ? " " + cls : ""));
+  b.appendChild(el("div", "arb-role", titre));
+  if (p){
+    b.appendChild(el("div", "arb-nom", nomComplet(p)));
+    b.appendChild(el("div", "arb-dates", dates(p)));
+    if (estOui(p.incertain)) b.appendChild(el("div", "arb-alerte", "Information incertaine"));
+  } else if (nomTexte){
+    b.className += " arb-vide";
+    b.appendChild(el("div", "arb-nom", nomTexte));
+    b.appendChild(el("div", "arb-alerte", "Nom non retrouvé parmi les fiches publiées. Vérifiez l’écriture."));
+  } else {
+    b.className += " arb-vide";
+    b.appendChild(el("div", "arb-dates", "Non renseigné"));
+  }
+  return b;
+}
+function dessinerArbre(p){
+  var arbre = el("div", "arbre");
+  var defile = el("div", "arbre-defile");
+
+  var r1 = el("div", "arb-rang");
+  r1.appendChild(boite("Père", trouver(p.pere, p), p.pere));
+  r1.appendChild(boite("Mère", trouver(p.mere, p), p.mere));
+  defile.appendChild(r1);
+  defile.appendChild(el("div", "arb-lien"));
+
+  var r2 = el("div", "arb-rang");
+  r2.appendChild(boite("Personne", p, null, "arb-moi"));
+  if (p.conjoint) r2.appendChild(boite("Conjoint(e)", trouver(p.conjoint, p), p.conjoint));
+  defile.appendChild(r2);
+
+  var enf = enfantsDe(p);
+  defile.appendChild(el("div", "arb-lien"));
+  if (enf.length){
+    var r3 = el("div", "arb-rang");
+    enf.forEach(function(q){ r3.appendChild(boite("Enfant", q)); });
+    defile.appendChild(r3);
+  } else {
+    defile.appendChild(el("p", "arb-note", "Aucun enfant retrouvé dans les fiches publiées."));
+  }
+  arbre.appendChild(defile);
+  return arbre;
+}
+
+/* ---- Chargement et affichage ---- */
 function charger(){
   db.collection("memoire_publique").where("villageId", "==", villageCourant()).get().then(function(snap){
     PERSONNES = [];
@@ -96,39 +193,46 @@ function charger(){
 }
 
 function remplirQuartiers(){
-  var vus = {};
-  PERSONNES.forEach(function(p){ if (p.quartier) vus[p.quartier] = true; });
+  var vus = {}, noms = [];
+  PERSONNES.forEach(function(p){
+    if (p.quartier && !vus[p.quartier]){ vus[p.quartier] = true; noms.push(p.quartier); }
+  });
+  noms.sort();
   var s = $("quartier");
-  Object.keys(vus).sort().forEach(function(q){
-    var o = el("option", "", q);
-    o.value = q;
+  noms.forEach(function(n){
+    var o = el("option", "", n);
+    o.value = n;
     s.appendChild(o);
   });
 }
 
-function dates(p){
-  var n = p.naissance, d = p.deces;
-  if (p.vivant === "oui") return n ? "Né(e) en " + n : "Vivant(e)";
-  if (n && d) return n + " – " + d;
-  if (n) return "Né(e) en " + n + ", décédé(e)";
-  if (d) return "Décédé(e) en " + d;
-  return "Décédé(e)";
-}
-
 function carte(p){
-  var c = el("article", "personne");
-  c.appendChild(el("h3", "", (p.prenoms || "") + " " + String(p.nom || "").toUpperCase()));
+  var c = el("div", "personne");
+  c.appendChild(el("h3", "", nomComplet(p) || "Sans nom"));
   c.appendChild(el("p", "dates", dates(p)));
-  [["pere","Père"],["mere","Mère"],["conjoint","Conjoint(e)"]].forEach(function(x){
-    if (p[x[0]]){
-      var l = el("p", "ligne");
-      l.appendChild(el("strong", "", x[1] + " : "));
-      l.appendChild(document.createTextNode(p[x[0]]));
-      c.appendChild(l);
-    }
-  });
+  if (p.pere) c.appendChild(el("p", "ligne", "Père : " + p.pere));
+  if (p.mere) c.appendChild(el("p", "ligne", "Mère : " + p.mere));
+  if (p.conjoint) c.appendChild(el("p", "ligne", "Conjoint(e) : " + p.conjoint));
   if (p.remarques) c.appendChild(el("p", "ligne", p.remarques));
-  if (p.incertain) c.appendChild(el("span", "tag", "Information incertaine"));
+  if (estOui(p.incertain)) c.appendChild(el("p", "tag", "Information incertaine"));
+
+  var zone = el("div", "");
+  var btn = el("button", "bouton bouton-arbre", "Voir l’arbre");
+  btn.type = "button";
+  btn.setAttribute("aria-expanded", "false");
+  btn.onclick = function(){
+    if (zone.firstChild){
+      zone.textContent = "";
+      btn.textContent = "Voir l’arbre";
+      btn.setAttribute("aria-expanded", "false");
+    } else {
+      zone.appendChild(dessinerArbre(p));
+      btn.textContent = "Cacher l’arbre";
+      btn.setAttribute("aria-expanded", "true");
+    }
+  };
+  c.appendChild(btn);
+  c.appendChild(zone);
   return c;
 }
 
@@ -139,46 +243,46 @@ function rendre(){
   liste.textContent = "";
 
   if (!PERSONNES.length){
+    $("compte").textContent = "";
     var v = el("div", "vide");
-    v.appendChild(el("p", "", "Aucune fiche n’est encore publiée. Les premières familles arrivent bientôt."));
+    v.appendChild(el("p", "", "Aucune fiche n’est encore publiée."));
     var a = el("a", "bouton", "Proposer ma famille");
-    a.href = "vct-famille.html";
+    a.href = "vct-famille.html" + (villageCourant() !== "danyi-todome-darave" ? "?village=" + villageCourant() : "");
     v.appendChild(a);
     liste.appendChild(v);
-    $("compte").textContent = "";
     return;
   }
 
-  var filtrees = PERSONNES.filter(function(p){
+  var filtre = PERSONNES.filter(function(p){
     if (q && p.quartier !== q) return false;
-    if (r && norm(p.nom + " " + p.prenoms + " " + p.famille).indexOf(r) === -1) return false;
+    if (r){
+      var s = norm([p.nom, p.prenoms, p.famille, p.pere, p.mere, p.conjoint].join(" "));
+      if (s.indexOf(r) < 0) return false;
+    }
     return true;
   });
+  $("compte").textContent = filtre.length + (filtre.length > 1 ? " fiches" : " fiche");
 
-  var groupes = {};
-  filtrees.forEach(function(p){
-    var cle = norm(p.famille) || "sans-famille";
-    if (!groupes[cle]) groupes[cle] = { nom: p.famille || "Famille non précisée", quartier: p.quartier || "", gens: [] };
-    groupes[cle].gens.push(p);
-  });
-  var cles = Object.keys(groupes).sort();
-  $("compte").textContent = filtrees.length + " personne(s) dans " + cles.length + " famille(s)";
-
-  if (!filtrees.length){
-    liste.appendChild(el("p", "vide", "Aucun résultat pour cette recherche."));
+  if (!filtre.length){
+    liste.appendChild(el("p", "vide", "Aucune fiche ne correspond à votre recherche."));
     return;
   }
-  cles.forEach(function(k){
-    var g = groupes[k];
-    g.gens.sort(function(a, b){
-      var x = parseInt(a.naissance, 10) || 9999, y = parseInt(b.naissance, 10) || 9999;
-      return x - y;
-    });
-    var s = el("section", "famille");
-    s.appendChild(el("h2", "", "Famille " + g.nom));
-    if (g.quartier) s.appendChild(el("p", "quartier", "Quartier " + g.quartier));
-    g.gens.forEach(function(p){ s.appendChild(carte(p)); });
-    liste.appendChild(s);
+
+  var groupes = {};
+  filtre.forEach(function(p){
+    var k = p.famille || "Sans nom de famille";
+    (groupes[k] = groupes[k] || []).push(p);
+  });
+  Object.keys(groupes).sort().forEach(function(k){
+    var f = el("section", "famille");
+    f.appendChild(el("h2", "", "Famille " + k));
+    var qs = {};
+    groupes[k].forEach(function(p){ if (p.quartier) qs[p.quartier] = true; });
+    var qn = Object.keys(qs).join(", ");
+    if (qn) f.appendChild(el("p", "quartier", "Quartier : " + qn));
+    groupes[k].sort(function(a, b){ return String(a.naissance || "9999").localeCompare(String(b.naissance || "9999")); });
+    groupes[k].forEach(function(p){ f.appendChild(carte(p)); });
+    liste.appendChild(f);
   });
 }
 
@@ -186,6 +290,6 @@ $("quartier").addEventListener("change", rendre);
 $("recherche").addEventListener("input", rendre);
 charger();
 </script>
-<script src="protect.js" defer></script>
+<script src="protect.js"></script>
 </body>
 </html>
