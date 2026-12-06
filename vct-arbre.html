@@ -42,8 +42,10 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 .arb-dates{font-size:13px;color:var(--doux)}
 .arb-vide{border-style:dashed;border-color:var(--or)}
 .arb-alerte{font-size:12px;color:#8a2b2b;margin-top:4px}
+.arb-note-lien{font-size:12px;color:var(--doux);margin-top:4px}
 .arb-moi .arb-alerte{color:#f5ecc7}
 .arb-note{font-size:13px;color:var(--doux);text-align:center;margin:0;padding:6px 0}
+.arb-titre{font-family:Georgia,"Times New Roman",serif;font-size:17px;font-weight:700;color:var(--vf);text-align:center;margin:16px 0 6px;border-top:1px dashed #b9c9bd;padding-top:12px}
 footer{max-width:42em;margin:0 auto;padding:14px 20px 30px;font-size:14px;color:var(--doux)}
 footer a{color:var(--v)}
 </style>
@@ -73,15 +75,17 @@ footer a{color:var(--v)}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 firebase.initializeApp({
-  apiKey: "AIzaSyAQDquVqKsi0ZlE5_ZpDd_0Oj36JxqlMLk",
+  apiKey: "AIzaSyAQDquVqKsi0ZlE5_ZpDd_OOj36JxqlMLk",
   authDomain: "danyi-todome-darave.firebaseapp.com",
   projectId: "danyi-todome-darave",
   storageBucket: "danyi-todome-darave.firebasestorage.app",
-  messagingSenderId: "67709445358",
-  appId: "1:67709445358:web:634e48fc3af89dd56abcff"
+  messagingSenderId: "67769445358",
+  appId: "1:67769445358:web:634e48fc3af89dd56abcff"
 });
 var db = firebase.firestore();
 var PERSONNES = [];
+var BYCODE = {};
+var SITUATIONS = { en_cours: "union en cours", terminee: "union terminée", veuvage: "union terminée par décès" };
 
 function $(id){ return document.getElementById(id); }
 function el(tag, cls, txt){
@@ -112,30 +116,125 @@ function dates(p){
   if (estOui(p.vivant)) return n + " – vivant(e)";
   return n + " – " + (p.deces ? String(p.deces) : "?");
 }
+function ordinal(r){ return r === "1" ? "1re" : r + "e"; }
 
-/* ---- Liens entre les fiches (par le nom écrit) ---- */
-function trouver(nom, exclure){
+/* ---- Liens entre les fiches : par code, sinon par le nom écrit ---- */
+function trouver(nom, exclure, sexe){
   var n = norm(nom);
   if (!n) return null;
   for (var i = 0; i < PERSONNES.length; i++){
     var p = PERSONNES[i];
     if (p === exclure) continue;
+    if (sexe && p.sexe && p.sexe !== sexe) continue;
     if (cles(p).indexOf(n) > -1) return p;
   }
   return null;
 }
+function preparer(){
+  BYCODE = {};
+  PERSONNES.forEach(function(p){ if (p.code) BYCODE[p.code] = p; });
+  PERSONNES.forEach(function(q){
+    q._pere = (q.pereCode && BYCODE[q.pereCode]) || trouver(q.pere, q, "M");
+    q._mere = (q.mereCode && BYCODE[q.mereCode]) || trouver(q.mere, q, "F");
+  });
+}
+function cleP(f, nom){ return f ? "c:" + f.code : (norm(nom) ? "t:" + norm(nom) : ""); }
+function parNaissance(a, b){
+  return String(a.naissance || "9999").localeCompare(String(b.naissance || "9999"));
+}
 function enfantsDe(p){
-  var ks = cles(p), res = [];
-  if (!ks[0]) return res;
+  return PERSONNES.filter(function(q){ return q !== p && (q._pere === p || q._mere === p); }).sort(parNaissance);
+}
+
+/* ---- Unions d'une personne (épouses ou époux) avec leurs enfants ---- */
+function unionsDe(p){
+  var opp = p.sexe === "M" ? "F" : (p.sexe === "F" ? "M" : "");
+  var liste = [], idx = {};
+  function ajouter(autre, nom, statut, rang){
+    var k = autre ? "c:" + autre.code : (norm(nom) ? "t:" + norm(nom) : "");
+    if (!k) return null;
+    if (!idx[k]){
+      idx[k] = { autre: autre, nom: nom || "", statut: "", rang: "", enfants: [] };
+      liste.push(idx[k]);
+    }
+    var u = idx[k];
+    if (statut && !u.statut) u.statut = statut;
+    if (rang && !u.rang) u.rang = rang;
+    return u;
+  }
+  (p.unions || []).forEach(function(u){
+    var a = (u.code && BYCODE[u.code]) || trouver(u.nom, p, opp);
+    ajouter(a, u.nom, u.statut, u.rang);
+  });
+  if (!(p.unions && p.unions.length) && p.conjoint){
+    ajouter(trouver(p.conjoint, p, opp), p.conjoint, "", "");
+  }
   PERSONNES.forEach(function(q){
     if (q === p) return;
-    if (ks.indexOf(norm(q.pere)) > -1 || ks.indexOf(norm(q.mere)) > -1) res.push(q);
+    (q.unions || []).forEach(function(u){
+      var vise = (u.code && u.code === p.code) || (!u.code && cles(p).indexOf(norm(u.nom)) > -1);
+      if (vise) ajouter(q, "", u.statut, p.sexe === "F" ? u.rang : "");
+    });
+  });
+  var inconnu = null;
+  enfantsDe(p).forEach(function(c){
+    var autre = p.sexe === "M" ? c._mere : c._pere;
+    var nom = p.sexe === "M" ? c.mere : c.pere;
+    var u = (autre || norm(nom)) ? ajouter(autre, nom, "", "") : null;
+    if (!u){
+      if (!inconnu) inconnu = { autre: null, nom: "", statut: "", rang: "", enfants: [], inconnu: true };
+      u = inconnu;
+    }
+    u.enfants.push(c);
+  });
+  liste.sort(function(a, b){ return (+a.rang || 99) - (+b.rang || 99); });
+  if (inconnu) liste.push(inconnu);
+  return liste;
+}
+
+/* ---- Frères et sœurs : germains, consanguins, utérins ---- */
+function fratrie(p){
+  var res = [];
+  var pk = cleP(p._pere, p.pere), mk = cleP(p._mere, p.mere);
+  PERSONNES.forEach(function(q){
+    if (q === p) return;
+    var mp = pk && pk === cleP(q._pere, q.pere);
+    var mm = mk && mk === cleP(q._mere, q.mere);
+    if (mp && mm) res.push({ q: q, type: "germain" });
+    else if (mp) res.push({ q: q, type: "consanguin" });
+    else if (mm) res.push({ q: q, type: "uterin" });
+  });
+  return res;
+}
+function roleFratrie(q, type){
+  var f = q.sexe === "F";
+  var base = f ? "Sœur" : "Frère";
+  var suffixe = type === "germain" ? (f ? "germaine" : "germain") : (type === "consanguin" ? (f ? "consanguine" : "consanguin") : (f ? "utérine" : "utérin"));
+  return base + " " + suffixe;
+}
+
+/* ---- Coépouses : autres épouses du même mari ---- */
+function coepouses(p){
+  var res = [], vus = {};
+  if (p.sexe !== "F") return res;
+  unionsDe(p).forEach(function(u){
+    if (!u.autre || u.autre.sexe !== "M") return;
+    unionsDe(u.autre).forEach(function(v){
+      if (v.inconnu || v.autre === p) return;
+      var k = v.autre ? "c:" + v.autre.code : "t:" + norm(v.nom);
+      if (vus[k]) return;
+      vus[k] = true;
+      res.push({ q: v.autre, nom: v.nom, mari: u.autre });
+    });
   });
   return res;
 }
 
 /* ---- Dessin de l'arbre ---- */
-function boite(titre, p, nomTexte, cls){
+function noteLien(l){
+  return l === "incertain" ? "Lien incertain" : (l === "conteste" ? "Lien contesté" : "");
+}
+function boite(titre, p, nomTexte, cls, note){
   var b = el("div", "arb-boite" + (cls ? " " + cls : ""));
   b.appendChild(el("div", "arb-role", titre));
   if (p){
@@ -150,32 +249,58 @@ function boite(titre, p, nomTexte, cls){
     b.className += " arb-vide";
     b.appendChild(el("div", "arb-dates", "Non renseigné"));
   }
+  if (note) b.appendChild(el("div", "arb-note-lien", note));
   return b;
 }
+function rangee(boites){
+  var r = el("div", "arb-rang");
+  boites.forEach(function(b){ r.appendChild(b); });
+  return r;
+}
+
 function dessinerArbre(p){
   var arbre = el("div", "arbre");
   var defile = el("div", "arbre-defile");
 
-  var r1 = el("div", "arb-rang");
-  r1.appendChild(boite("Père", trouver(p.pere, p), p.pere));
-  r1.appendChild(boite("Mère", trouver(p.mere, p), p.mere));
-  defile.appendChild(r1);
+  var noteMere = [noteLien(p.mereLien), p.mereRang ? ordinal(p.mereRang) + " épouse du père" : ""].filter(Boolean).join(" · ");
+  defile.appendChild(rangee([
+    boite("Père", p._pere, p.pere, "", noteLien(p.pereLien)),
+    boite("Mère", p._mere, p.mere, "", noteMere)
+  ]));
   defile.appendChild(el("div", "arb-lien"));
+  defile.appendChild(rangee([boite("Personne", p, null, "arb-moi")]));
 
-  var r2 = el("div", "arb-rang");
-  r2.appendChild(boite("Personne", p, null, "arb-moi"));
-  if (p.conjoint) r2.appendChild(boite("Conjoint(e)", trouver(p.conjoint, p), p.conjoint));
-  defile.appendChild(r2);
-
-  var enf = enfantsDe(p);
-  defile.appendChild(el("div", "arb-lien"));
-  if (enf.length){
-    var r3 = el("div", "arb-rang");
-    enf.forEach(function(q){ r3.appendChild(boite("Enfant", q)); });
-    defile.appendChild(r3);
+  var us = unionsDe(p);
+  if (us.length){
+    defile.appendChild(el("p", "arb-titre", p.sexe === "M" ? "Ses épouses et leurs enfants" : (p.sexe === "F" ? "Ses unions et leurs enfants" : "Ses unions et leurs enfants")));
+    us.forEach(function(u){
+      var role = u.inconnu ? "Autre parent" : (p.sexe === "M" ? (u.rang ? ordinal(u.rang) + " épouse" : "Épouse") : (p.sexe === "F" ? "Époux" : "Conjoint(e)"));
+      var note = SITUATIONS[u.statut] || "";
+      defile.appendChild(rangee([boite(role, u.autre, u.nom, "", note)]));
+      if (u.enfants.length){
+        defile.appendChild(el("div", "arb-lien"));
+        defile.appendChild(rangee(u.enfants.map(function(c){ return boite(c.sexe === "F" ? "Fille" : (c.sexe === "M" ? "Fils" : "Enfant"), c); })));
+      } else {
+        defile.appendChild(el("p", "arb-note", "Aucun enfant retrouvé de cette union."));
+      }
+      defile.appendChild(el("div", "arb-lien"));
+    });
   } else {
-    defile.appendChild(el("p", "arb-note", "Aucun enfant retrouvé dans les fiches publiées."));
+    defile.appendChild(el("p", "arb-note", "Aucune union ni aucun enfant retrouvé dans les fiches publiées."));
   }
+
+  var fr = fratrie(p);
+  if (fr.length){
+    defile.appendChild(el("p", "arb-titre", "Ses frères et sœurs"));
+    defile.appendChild(rangee(fr.map(function(x){ return boite(roleFratrie(x.q, x.type), x.q); })));
+  }
+
+  var co = coepouses(p);
+  if (co.length){
+    defile.appendChild(el("p", "arb-titre", "Ses coépouses"));
+    defile.appendChild(rangee(co.map(function(x){ return boite("Coépouse", x.q, x.nom, "", "Mari : " + nomComplet(x.mari)); })));
+  }
+
   arbre.appendChild(defile);
   return arbre;
 }
@@ -185,6 +310,7 @@ function charger(){
   db.collection("memoire_publique").where("villageId", "==", villageCourant()).get().then(function(snap){
     PERSONNES = [];
     snap.forEach(function(d){ PERSONNES.push(d.data()); });
+    preparer();
     remplirQuartiers();
     rendre();
   }).catch(function(){
@@ -213,7 +339,13 @@ function carte(p){
   c.appendChild(el("p", "dates", dates(p)));
   if (p.pere) c.appendChild(el("p", "ligne", "Père : " + p.pere));
   if (p.mere) c.appendChild(el("p", "ligne", "Mère : " + p.mere));
-  if (p.conjoint) c.appendChild(el("p", "ligne", "Conjoint(e) : " + p.conjoint));
+  if (p.unions && p.unions.length){
+    p.unions.forEach(function(u, i){
+      c.appendChild(el("p", "ligne", (p.sexe === "M" ? "Épouse " : "Époux ") + (i + 1) + " : " + u.nom));
+    });
+  } else if (p.conjoint){
+    c.appendChild(el("p", "ligne", "Conjoint(e) : " + p.conjoint));
+  }
   if (p.remarques) c.appendChild(el("p", "ligne", p.remarques));
   if (estOui(p.incertain)) c.appendChild(el("p", "tag", "Information incertaine"));
 
@@ -257,7 +389,8 @@ function rendre(){
   var filtre = PERSONNES.filter(function(p){
     if (q && p.quartier !== q) return false;
     if (r){
-      var s = norm([p.nom, p.prenoms, p.famille, p.pere, p.mere, p.conjoint].join(" "));
+      var noms = (p.unions || []).map(function(u){ return u.nom; }).join(" ");
+      var s = norm([p.nom, p.prenoms, p.famille, p.pere, p.mere, p.conjoint, noms].join(" "));
       if (s.indexOf(r) < 0) return false;
     }
     return true;
@@ -281,7 +414,7 @@ function rendre(){
     groupes[k].forEach(function(p){ if (p.quartier) qs[p.quartier] = true; });
     var qn = Object.keys(qs).join(", ");
     if (qn) f.appendChild(el("p", "quartier", "Quartier : " + qn));
-    groupes[k].sort(function(a, b){ return String(a.naissance || "9999").localeCompare(String(b.naissance || "9999")); });
+    groupes[k].sort(parNaissance);
     groupes[k].forEach(function(p){ f.appendChild(carte(p)); });
     liste.appendChild(f);
   });
