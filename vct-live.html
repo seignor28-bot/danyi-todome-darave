@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VCT Actualités – Toute la vie de nos villages, en direct</title>
+<meta name="description" content="Les nouvelles, événements et annonces importantes de nos villages, publiés par Village Connect Togo.">
+<style>
+:root{--vf:#14452f;--v:#1f6b3a;--or:#c9a227;--fond:#f3f7f3;--t:#1b2a21;--doux:#4d5e54}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--t);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;line-height:1.55;padding-bottom:env(safe-area-inset-bottom,0px)}
+header{background:var(--vf);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 20px}
+header a{color:#e9d9a0;text-decoration:none;font-size:15px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:27px;line-height:1.2;margin:10px 0 6px}
+header p{margin:0;color:#e4efe7}
+main{max-width:42em;margin:0 auto;padding:18px 16px 10px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.post{background:#fff;border-left:5px solid var(--v);margin:0 0 18px;padding:14px 16px}
+.post.une{border-left-color:var(--or)}
+.post h2{font-family:Georgia,"Times New Roman",serif;font-size:21px;line-height:1.25;color:var(--vf);margin:0 0 4px}
+.meta{font-size:14px;color:var(--doux);margin:0 0 8px}
+.tag{display:inline-block;font-size:12px;font-weight:700;background:#f5ecc7;border-left:4px solid var(--or);padding:1px 7px;margin-left:6px}
+.post img{display:block;width:100%;height:auto;max-height:320px;object-fit:cover;margin:0 0 10px;border-bottom:3px solid var(--or)}
+.resume{margin:0 0 8px}
+.texte{white-space:pre-line;margin:0 0 8px}
+button,.lien{font-family:inherit;font-size:15px;font-weight:700;border-radius:6px;padding:10px 14px;border:2px solid var(--v);background:var(--v);color:#fff;margin:4px 6px 0 0;text-decoration:none;display:inline-block;cursor:pointer}
+button.clair,.lien.clair{background:#fff;color:var(--vf)}
+.vide{background:#fff;border-left:5px solid var(--or);padding:14px 16px}
+.erreur{background:#fff;border-left:5px solid #8a2b2b;color:#7a1f1f;padding:10px 14px}
+footer{max-width:42em;margin:0 auto;padding:14px 20px 30px;font-size:14px;color:var(--doux)}
+footer a{color:var(--v)}
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html">← Retour à l’accueil</a>
+  <h1>VCT Actualités</h1>
+  <p>Toute la vie de nos villages, en direct.</p>
+</header>
+
+<main>
+  <div id="liste">Chargement...</div>
+</main>
+
+<footer>
+  <p>Une information à publier ? Écrivez-nous sur <a href="https://wa.me/22890198565?text=Bonjour%2C%20j%E2%80%99ai%20une%20information%20%C3%A0%20publier%20sur%20VCT%20Actualit%C3%A9s.">WhatsApp</a>.</p>
+  <p>Village Connect Togo – Ensemble, connectons nos villages.</p>
+</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyAQDquVqKsi0ZlE5_ZpDd_OOj36JxqlMLk",
+  authDomain: "danyi-todome-darave.firebaseapp.com",
+  projectId: "danyi-todome-darave",
+  storageBucket: "danyi-todome-darave.firebasestorage.app",
+  messagingSenderId: "67769445358",
+  appId: "1:67769445358:web:634e48fc3af89dd56abcff"
+});
+var db = firebase.firestore();
+var POSTS = [];
+
+function $(id){ return document.getElementById(id); }
+function el(tag, cls, txt){
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (txt !== undefined) e.textContent = txt;
+  return e;
+}
+function villageCourant(){
+  var m = /[?&]village=([a-z0-9-]+)/.exec(location.search);
+  return m ? m[1] : "danyi-todome-darave";
+}
+var VILLAGE = villageCourant();
+
+function dateDe(p){
+  return p.datePublication && p.datePublication.toDate ? p.datePublication.toDate() : null;
+}
+function visible(p){
+  var d = dateDe(p);
+  return p.statut === "publie" && p.villageId === VILLAGE && (!d || d <= new Date());
+}
+function dateTexte(p){
+  var d = dateDe(p);
+  return d ? d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "";
+}
+
+function charger(){
+  var base = db.collection("live_posts").where("villageId", "==", VILLAGE).where("statut", "==", "publie");
+  base.limit(30).get().catch(function(){ return base.get(); }).then(function(snap){
+    POSTS = [];
+    snap.forEach(function(d){
+      var p = d.data();
+      p.id = d.id;
+      if (visible(p)) POSTS.push(p);
+    });
+    return lienPartage();
+  }).then(function(){
+    POSTS.sort(function(a, b){
+      var x = dateDe(a), y = dateDe(b);
+      return (y ? y.getTime() : 0) - (x ? x.getTime() : 0);
+    });
+    rendre();
+  }).catch(function(){
+    $("liste").textContent = "";
+    $("liste").appendChild(el("p", "erreur", "Chargement impossible. Vérifiez votre connexion et réessayez."));
+  });
+}
+
+function lienPartage(){
+  var id = decodeURIComponent(location.hash.slice(1));
+  if (!id || POSTS.some(function(p){ return p.id === id; })) return Promise.resolve();
+  return db.collection("live_posts").doc(id).get().then(function(d){
+    if (!d.exists) return;
+    var p = d.data();
+    p.id = d.id;
+    if (visible(p)) POSTS.push(p);
+  }).catch(function(){});
+}
+
+function partager(p){
+  var url = location.href.split("#")[0] + "#" + p.id;
+  window.open("https://wa.me/?text=" + encodeURIComponent(p.titre + "\n" + url), "_blank", "noopener");
+}
+
+function carte(p, ouvert){
+  var c = el("article", "post" + (p.aLaUne ? " une" : ""));
+  c.id = p.id;
+  c.appendChild(el("h2", "", p.titre));
+  var m = el("p", "meta", dateTexte(p));
+  if (p.aLaUne) m.appendChild(el("span", "tag", "À la une"));
+  if (p.sponsorise) m.appendChild(el("span", "tag", "Sponsorisé"));
+  c.appendChild(m);
+  if (p.imageUrl){
+    var im = el("img");
+    im.src = p.imageUrl;
+    im.alt = p.titre;
+    im.loading = "lazy";
+    c.appendChild(im);
+  }
+  if (p.resume) c.appendChild(el("p", "resume", p.resume));
+  var t = null;
+  if (p.texte){
+    t = el("p", "texte", p.texte);
+    t.style.display = ouvert ? "block" : "none";
+    c.appendChild(t);
+    var b = el("button", "", ouvert ? "Réduire" : "Lire la suite");
+    b.type = "button";
+    b.addEventListener("click", function(){
+      var o = t.style.display === "none";
+      t.style.display = o ? "block" : "none";
+      b.textContent = o ? "Réduire" : "Lire la suite";
+    });
+    c.appendChild(b);
+  }
+  var w = el("button", "clair", "Partager sur WhatsApp");
+  w.type = "button";
+  w.addEventListener("click", function(){ partager(p); });
+  c.appendChild(w);
+  return c;
+}
+
+function rendre(){
+  var l = $("liste");
+  l.textContent = "";
+  if (!POSTS.length){
+    l.appendChild(el("p", "vide", "Aucune actualité pour le moment. Revenez bientôt !"));
+    return;
+  }
+  var cible = decodeURIComponent(location.hash.slice(1));
+  POSTS.forEach(function(p){ l.appendChild(carte(p, p.id === cible)); });
+  if (cible && $(cible)) $(cible).scrollIntoView();
+}
+
+charger();
+</script>
+<script src="protect.js" defer></script>
+</body>
+</html>
