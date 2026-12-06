@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Devenir partenaire – VILLAGE CONNECT TOGO</title>
+<style>
+:root{--vf:#14452f;--v:#1f6b3a;--or:#c9a227;--fond:#f3f7f3;--t:#1b2a21;--doux:#4d5e54}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--t);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;line-height:1.55;padding-bottom:env(safe-area-inset-bottom,0px)}
+header{background:var(--vf);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 22px}
+header a{color:#e9d9a0;text-decoration:none;font-size:15px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:27px;line-height:1.2;margin:10px 0 8px}
+header p{margin:0;color:#e4efe7}
+main{max-width:40em;margin:0 auto;padding:20px 20px 10px}
+fieldset{border:0;border-left:5px solid var(--or);background:#fff;margin:0 0 18px;padding:14px 16px}
+legend{font-family:Georgia,"Times New Roman",serif;font-size:20px;font-weight:700;color:var(--vf);padding:0 6px}
+label{display:block;font-weight:600;font-size:15px;margin:12px 0 4px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #b9c9bd;border-radius:6px;font-size:16px;font-family:inherit;color:var(--t);background:#fff}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+textarea{min-height:80px}
+.aide{font-size:14px;color:var(--doux);margin:4px 0 0}
+.case{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-weight:400;font-size:15px}
+.case input{width:22px;height:22px;flex:0 0 22px;margin:2px 0 0}
+.hp{position:absolute;left:-9999px}
+.sug{display:block;width:100%;text-align:left;background:#eef5ef;color:var(--t);border:1px solid #b9c9bd;border-radius:6px;padding:10px 12px;margin:4px 0 0;font-size:15px;font-family:inherit}
+.ok{color:var(--v);font-weight:600}
+.union{border-top:2px dashed #c9d8cd;margin-top:14px;padding-top:4px}
+button.secondaire{background:#fff;color:var(--vf);border:2px solid var(--v);border-radius:6px;padding:12px 14px;font-size:16px;font-weight:700;margin-top:12px;font-family:inherit;width:100%}
+button.principal{width:100%;background:var(--v);color:#fff;border:2px solid var(--v);border-radius:6px;padding:15px;font-size:17px;font-weight:700;margin:6px 0 10px;font-family:inherit}
+button.principal:disabled{opacity:.6}
+.res{display:none;background:var(--vf);color:#fff;padding:18px 20px;margin:0 0 18px}
+.res strong{color:#f1e3ae}
+.res .code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px;color:#f1e3ae;margin:6px 0}
+.res button{background:#fff;color:var(--vf);border:0;border-radius:6px;padding:12px 16px;font-size:16px;font-weight:700;margin-top:8px;font-family:inherit}
+.erreur{display:none;border-left:5px solid #a33;background:#fff;color:#7a1f1f;padding:10px 14px;margin:0 0 14px}
+footer{max-width:40em;margin:0 auto;padding:14px 20px 30px;font-size:14px;color:var(--doux)}
+</style>
+</head>
+<body>
+<header>
+<a href="index.html">← Accueil</a>
+<h1>Devenir partenaire</h1>
+<p>Commerçants, entreprises, associations : faites connaître votre activité sur VILLAGE CONNECT TOGO.</p>
+</header>
+<main>
+<div class="erreur" id="err"></div>
+<div id="zone">
+<fieldset><legend>Votre activité</legend>
+<label for="nom">Nom de l’activité ou de l’entreprise</label>
+<input id="nom" maxlength="100" autocomplete="organization">
+<label for="act">Type d’activité</label>
+<input id="act" maxlength="100" placeholder="Ex. : boutique, restaurant, transport">
+<label for="ville">Ville ou localité</label>
+<input id="ville" maxlength="80" placeholder="Ex. : Lomé, Danyi">
+<label for="wa">Numéro WhatsApp</label>
+<input id="wa" type="tel" maxlength="20" inputmode="tel" placeholder="Ex. : 90 00 00 00">
+</fieldset>
+<fieldset><legend>Votre souhait</legend>
+<label for="offre">Offre qui vous intéresse</label>
+<select id="offre">
+<option>Je ne sais pas encore</option>
+<option>Publicité (bannière ou publication)</option>
+<option>Avis ou communiqué</option>
+<option>Espace partenaire</option>
+</select>
+<label for="rep">Code du représentant (facultatif)</label>
+<input id="rep" maxlength="30" autocapitalize="characters">
+<p class="aide">Si une personne de VCT vous a présenté l’offre, écrivez son code ici.</p>
+<label for="msg">Message (facultatif)</label>
+<textarea id="msg" maxlength="500"></textarea>
+<input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<label class="case"><input type="checkbox" id="ok"><span>J’accepte d’être contacté par VILLAGE CONNECT TOGO. Une demande n’est pas un contrat : le fondateur la valide avant toute publication.</span></label>
+</fieldset>
+<button class="principal" id="env" type="button">Envoyer ma demande</button>
+</div>
+<div class="res" id="res">
+<strong>Demande bien reçue.</strong>
+<div class="code" id="code"></div>
+<p>Gardez ce code. Nous vous contacterons sur WhatsApp.</p>
+<button type="button" id="wabtn">Écrire sur WhatsApp</button>
+</div>
+</main>
+<footer>VILLAGE CONNECT TOGO – Ensemble, connectons nos villages. Aucun paiement n’est demandé sur cette page.</footer>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyAQDquVqKsi0ZlE5_ZpDd_OOj36JxqlMLk",
+  authDomain: "danyi-todome-darave.firebaseapp.com",
+  projectId: "danyi-todome-darave",
+  storageBucket: "danyi-todome-darave.firebasestorage.app",
+  messagingSenderId: "67769445358",
+  appId: "1:67769445358:web:634e48fc3af89dd56abcff"
+});
+var db = firebase.firestore();
+var WA = "22890198565";
+function $(i){return document.getElementById(i)}
+function villageCourant(){
+  var m = /[?&]village=([a-z0-9-]+)/.exec(location.search);
+  return m ? m[1] : "grand-lome";
+}
+function erreur(t){var e=$("err");e.textContent=t;e.style.display="block";window.scrollTo(0,0)}
+function alea(){var s="";var c="abcdefghjkmnpqrstuvwxyz23456789";for(var i=0;i<5;i++)s+=c.charAt(Math.floor(Math.random()*c.length));return s}
+$("env").onclick=function(){
+  $("err").style.display="none";
+  if($("hp").value)return;
+  var nom=$("nom").value.trim(),act=$("act").value.trim(),ville=$("ville").value.trim(),wa=$("wa").value.trim();
+  if(nom.length<2)return erreur("Écrivez le nom de votre activité.");
+  if(act.length<2)return erreur("Écrivez votre type d’activité.");
+  if(ville.length<2)return erreur("Écrivez votre ville ou localité.");
+  if(wa.replace(/[^0-9]/g,"").length<8)return erreur("Écrivez un numéro WhatsApp valide.");
+  if(!$("ok").checked)return erreur("Cochez la case pour accepter d’être contacté.");
+  var code="PAR-"+new Date().getFullYear()+"-"+alea();
+  var b=$("env");b.disabled=true;b.textContent="Envoi…";
+  db.collection("partenaires_demandes").doc(code).set({
+    code:code,nom:nom,activite:act,ville:ville,whatsapp:wa,
+    offre:$("offre").value,repCode:$("rep").value.trim().toUpperCase(),
+    message:$("msg").value.trim(),consentement:true,statut:"en_attente",
+    villageId:villageCourant(),
+    date:firebase.firestore.FieldValue.serverTimestamp()
+  }).then(function(){
+    $("zone").style.display="none";$("code").textContent=code;$("res").style.display="block";
+    $("wabtn").onclick=function(){location.href="https://wa.me/"+WA+"?text="+encodeURIComponent("Bonjour, j’ai envoyé une demande de partenariat sur VCT. Mon code : "+code)};
+    window.scrollTo(0,0);
+  }).catch(function(){
+    b.disabled=false;b.textContent="Envoyer ma demande";
+    erreur("L’envoi a échoué. Vérifiez votre connexion et réessayez.");
+  });
+};
+</script>
+<script src="protect.js" defer></script>
+</body>
+</html>
