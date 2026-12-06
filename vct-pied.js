@@ -5,11 +5,7 @@
     ["© Danyi Todomé Daravé", "© VILLAGE CONNECT TOGO"]
   ];
 
-  // Lignes à retirer du pied de page uniquement (présentation institutionnelle)
-  var retraits = [
-    /Directeur général\s*:\s*EGBETOKE\s+K\s+Anku\s+Dodzi/gi,
-    /(©\s*)?(VILLAGE CONNECT TOGO\s*[—–-]\s*)?Initiative fondée par\s+Charles\s+kokoroko/gi
-  ];
+  var MOTIFS = /Directeur général|Initiative fondée par/i;
 
   function corriger() {
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
@@ -24,7 +20,7 @@
     }
   }
 
-  // Trouve le pied de page : le bloc qui contient le lien « Mentions légales »
+  // Le pied de page = le bloc qui contient le lien « Mentions légales » et les lignes à retirer
   function trouverPied() {
     var liens = document.querySelectorAll("a");
     var lien = null;
@@ -36,49 +32,121 @@
       while (el && el !== document.body) {
         var t = el.textContent || "";
         if (t.length > 1500) break;
-        if (/Initiative fondée par|Directeur général/i.test(t)) return el;
+        if (MOTIFS.test(t)) return el;
         el = el.parentElement;
       }
     }
     return document.querySelector("footer");
   }
 
+  function estSeparateur(n) {
+    if (n.nodeType !== 1) return false;
+    if (n.tagName === "BR") return true;
+    var d = "";
+    try { d = window.getComputedStyle(n).display; } catch (e) {}
+    return d === "block" || d === "flex" || d === "grid" || d === "list-item";
+  }
+
+  function masquerSiVide(parent, pied) {
+    if (!parent || parent === pied || parent === document.body) return;
+    var reste = (parent.textContent || "").replace(/\s+/g, "");
+    if (reste === "" && !parent.querySelector("a, img")) parent.style.display = "none";
+  }
+
+  function retirerLigne(noeudTexte, pied) {
+    var parent = noeudTexte.parentNode;
+    if (!parent) return;
+
+    // Cas : la ligne est collée à « Plateforme communautaire » dans le même texte
+    if (/Plateforme communautaire/i.test(noeudTexte.nodeValue || "")) {
+      noeudTexte.nodeValue = noeudTexte.nodeValue.replace(/(Directeur général|Initiative fondée par)[\s\S]*$/i, "");
+      return;
+    }
+
+    var ligne = [noeudTexte];
+    var debut = noeudTexte;
+
+    var p = noeudTexte.previousSibling;
+    while (p) {
+      if (estSeparateur(p)) break;
+      if (/Plateforme communautaire/i.test(p.textContent || "")) break;
+      ligne.push(p);
+      debut = p;
+      p = p.previousSibling;
+    }
+
+    var n = noeudTexte.nextSibling;
+    while (n) {
+      if (estSeparateur(n)) break;
+      ligne.push(n);
+      n = n.nextSibling;
+    }
+
+    // Retirer aussi le saut de ligne juste avant la ligne
+    var avant = debut.previousSibling;
+    if (avant && avant.nodeType === 1 && avant.tagName === "BR") {
+      avant.parentNode.removeChild(avant);
+    }
+
+    for (var i = 0; i < ligne.length; i++) {
+      if (ligne[i].parentNode) ligne[i].parentNode.removeChild(ligne[i]);
+    }
+    masquerSiVide(parent, pied);
+  }
+
   function nettoyerPied() {
     var pied = trouverPied();
     if (!pied) return;
+
     var walker = document.createTreeWalker(pied, NodeFilter.SHOW_TEXT, null);
+    var trouves = [];
     var noeud;
-    var vides = [];
     while ((noeud = walker.nextNode())) {
-      var texte = noeud.nodeValue;
-      var nouveau = texte;
-      for (var i = 0; i < retraits.length; i++) {
-        nouveau = nouveau.replace(retraits[i], "");
-      }
-      if (nouveau !== texte) {
-        noeud.nodeValue = nouveau;
-        if (nouveau.trim() === "" && noeud.parentElement && noeud.parentElement !== pied && noeud.parentElement.children.length === 0) {
-          vides.push(noeud.parentElement);
-        }
+      if (MOTIFS.test(noeud.nodeValue || "")) trouves.push(noeud);
+    }
+    for (var i = 0; i < trouves.length; i++) {
+      if (trouves[i].parentNode) retirerLigne(trouves[i], pied);
+    }
+
+    // Nom resté seul dans un élément à part
+    var elements = pied.querySelectorAll("*");
+    for (var j = 0; j < elements.length; j++) {
+      var e = elements[j];
+      if (e.children.length === 0 && /^\s*EGBETOKE\s+K\s+Anku\s+Dodzi\s*$/i.test(e.textContent || "")) {
+        e.style.display = "none";
       }
     }
-    for (var j = 0; j < vides.length; j++) vides[j].style.display = "none";
   }
 
+  var enCours = false;
   function tout() {
-    corriger();
-    nettoyerPied();
+    if (enCours) return;
+    enCours = true;
+    try {
+      corriger();
+      nettoyerPied();
+    } catch (err) {}
+    enCours = false;
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () {
-      tout();
-      setTimeout(tout, 800);
-      setTimeout(tout, 2000);
-    });
-  } else {
+  function demarrer() {
     tout();
     setTimeout(tout, 800);
     setTimeout(tout, 2000);
+
+    // Si un autre script réécrit le pied de page plus tard, on nettoie à nouveau
+    var minuteur;
+    var obs = new MutationObserver(function () {
+      clearTimeout(minuteur);
+      minuteur = setTimeout(tout, 150);
+    });
+    obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+    setTimeout(function () { obs.disconnect(); }, 15000);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", demarrer);
+  } else {
+    demarrer();
   }
 })();
