@@ -23,6 +23,10 @@ textarea{min-height:80px}
 .case{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-weight:400;font-size:15px}
 .case input{width:22px;height:22px;flex:0 0 22px;margin:2px 0 0}
 .hp{position:absolute;left:-9999px}
+.sug{display:block;width:100%;text-align:left;background:#eef5ef;color:var(--t);border:1px solid #b9c9bd;border-radius:6px;padding:10px 12px;margin:4px 0 0;font-size:15px;font-family:inherit}
+.ok{color:var(--v);font-weight:600}
+.union{border-top:2px dashed #c9d8cd;margin-top:14px;padding-top:4px}
+button.secondaire{background:#fff;color:var(--vf);border:2px solid var(--v);border-radius:6px;padding:12px 14px;font-size:16px;font-weight:700;margin-top:12px;font-family:inherit;width:100%}
 button.principal{width:100%;background:var(--v);color:#fff;border:2px solid var(--v);border-radius:6px;padding:15px;font-size:17px;font-weight:700;margin:6px 0 10px;font-family:inherit}
 button.principal:disabled{opacity:.6}
 .res{display:none;background:var(--vf);color:#fff;padding:18px 20px;margin:0 0 18px}
@@ -76,12 +80,37 @@ footer{max-width:40em;margin:0 auto;padding:14px 20px 30px;font-size:14px;color:
       <input id="naissance" maxlength="4" inputmode="numeric">
       <label for="deces">Année de décès (si connue)</label>
       <input id="deces" maxlength="4" inputmode="numeric">
+    </fieldset>
+
+    <fieldset>
+      <legend>Ses parents</legend>
       <label for="pere">Nom complet du père</label>
-      <input id="pere" maxlength="100">
+      <input id="pere" maxlength="100" autocomplete="off">
+      <div id="pereListe"></div>
+      <p class="aide" id="pereNote">Tapez le nom : si le père est déjà enregistré, choisissez-le dans la liste. Sinon, écrivez simplement son nom.</p>
+      <label for="pereLien">Ce lien avec le père est</label>
+      <select id="pereLien"><option value="sur">Sûr</option><option value="incertain">Incertain</option></select>
+
       <label for="mere">Nom complet de la mère</label>
-      <input id="mere" maxlength="100">
-      <label for="conjoint">Nom complet du conjoint ou de la conjointe</label>
-      <input id="conjoint" maxlength="100">
+      <input id="mere" maxlength="100" autocomplete="off">
+      <div id="mereListe"></div>
+      <p class="aide" id="mereNote">Même chose pour la mère.</p>
+      <label for="mereLien">Ce lien avec la mère est</label>
+      <select id="mereLien"><option value="sur">Sûr</option><option value="incertain">Incertain</option></select>
+      <label for="mereRang">Cette mère est quelle épouse du père ?</label>
+      <select id="mereRang"><option value="">Je ne sais pas / sans objet</option><option value="1">1re épouse</option><option value="2">2e épouse</option><option value="3">3e épouse</option><option value="4">4e épouse</option><option value="5">5e épouse</option><option value="6">6e épouse</option></select>
+      <p class="aide">Un enfant peut avoir une mère et un père dont les autres enfants sont d’une autre mère ou d’un autre père : c’est géré automatiquement.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Ses unions (mariages)</legend>
+      <p class="aide">Un homme peut avoir plusieurs épouses, une femme peut avoir eu plusieurs maris. Ajoutez chaque union.</p>
+      <div id="unions"></div>
+      <button class="secondaire" type="button" id="addUnion">+ Ajouter un conjoint ou une conjointe</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>Histoire</legend>
       <label for="remarques">Histoire, témoignage ou remarque</label>
       <textarea id="remarques" maxlength="800"></textarea>
       <label class="case"><input type="checkbox" id="incertain"><span>Une partie de ces informations est incertaine.</span></label>
@@ -120,14 +149,21 @@ firebase.initializeApp({
 });
 var db = firebase.firestore();
 var QUARTIERS = ["N'KOUVI","AKPA","KOSSIFI","NYABI","DAKOUKOSSI","AKLOBOE","NOUATO"];
+var PUB = [];
+var pereCode = "", mereCode = "";
 
 function $(id){ return document.getElementById(id); }
 function val(id){ return $(id).value.trim(); }
+function norm(s){ return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
 
 function villageCourant(){
   var m = /[?&]village=([a-z0-9-]+)/.exec(location.search);
   return m ? m[1] : "danyi-todome-darave";
 }
+
+db.collection("memoire_publique").where("villageId", "==", villageCourant()).get().then(function(snap){
+  snap.forEach(function(d){ PUB.push(d.data()); });
+}).catch(function(){});
 
 (function remplirQuartiers(){
   var s = $("quartier");
@@ -153,6 +189,87 @@ function anneeValide(v){
   return /^\d{4}$/.test(v) && +v >= 1500 && +v <= new Date().getFullYear();
 }
 
+function chercher(txt, sexe){
+  var t = norm(txt.trim());
+  if (t.length < 2) return [];
+  return PUB.filter(function(p){
+    if (sexe && p.sexe !== sexe) return false;
+    var a = norm((p.prenoms || "") + " " + (p.nom || ""));
+    var b = norm((p.nom || "") + " " + (p.prenoms || ""));
+    return a.indexOf(t) > -1 || b.indexOf(t) > -1;
+  }).slice(0, 5);
+}
+
+function lier(inp, liste, note, getSexe, quand){
+  inp.addEventListener("input", function(){
+    quand("");
+    note.className = "aide";
+    liste.innerHTML = "";
+    chercher(inp.value, getSexe()).forEach(function(p){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "sug";
+      b.textContent = (p.prenoms || "") + " " + (p.nom || "").toUpperCase() + " – " + (p.quartier || "") + (p.naissance ? " (" + p.naissance + ")" : "");
+      b.addEventListener("click", function(){
+        inp.value = (p.prenoms || "") + " " + (p.nom || "").toUpperCase();
+        quand(p.code);
+        liste.innerHTML = "";
+        note.className = "aide ok";
+        note.textContent = "✔ Personne déjà enregistrée : le lien se fera automatiquement.";
+      });
+      liste.appendChild(b);
+    });
+  });
+}
+
+lier($("pere"), $("pereListe"), $("pereNote"), function(){ return "M"; }, function(c){ pereCode = c; });
+lier($("mere"), $("mereListe"), $("mereNote"), function(){ return "F"; }, function(c){ mereCode = c; });
+
+function sexeOpposeDe(){
+  var s = $("sexe").value;
+  return s === "M" ? "F" : (s === "F" ? "M" : "");
+}
+
+function majRangs(){
+  var h = $("sexe").value === "M";
+  var r = document.querySelectorAll(".u-rang");
+  for (var i = 0; i < r.length; i++){ r[i].style.display = h ? "block" : "none"; }
+}
+
+function ajouterUnion(){
+  var w = document.createElement("div");
+  w.className = "union";
+  w.innerHTML =
+    '<label>Nom complet du conjoint ou de la conjointe</label>' +
+    '<input class="u-nom" maxlength="100" autocomplete="off">' +
+    '<div class="u-liste"></div>' +
+    '<p class="aide u-note">Si cette personne est déjà enregistrée, choisissez-la dans la liste.</p>' +
+    '<label>Situation de cette union</label>' +
+    '<select class="u-statut"><option value="en_cours">En cours</option><option value="terminee">Terminée (séparation)</option><option value="veuvage">Terminée par décès</option></select>' +
+    '<div class="u-rang"><label>Rang de cette épouse</label>' +
+    '<select class="u-rangsel"><option value="">Je ne sais pas</option><option value="1">1re épouse</option><option value="2">2e épouse</option><option value="3">3e épouse</option><option value="4">4e épouse</option><option value="5">5e épouse</option><option value="6">6e épouse</option></select></div>';
+  $("unions").appendChild(w);
+  lier(w.querySelector(".u-nom"), w.querySelector(".u-liste"), w.querySelector(".u-note"), sexeOpposeDe, function(c){ w.setAttribute("data-code", c); });
+  majRangs();
+}
+
+function lireUnions(){
+  var us = [];
+  var ws = document.querySelectorAll(".union");
+  for (var i = 0; i < ws.length; i++){
+    var n = ws[i].querySelector(".u-nom").value.trim();
+    if (!n) continue;
+    us.push({
+      nom: n,
+      code: ws[i].getAttribute("data-code") || "",
+      statut: ws[i].querySelector(".u-statut").value,
+      rang: ws[i].querySelector(".u-rangsel").value,
+      ordre: us.length + 1
+    });
+  }
+  return us;
+}
+
 function envoyer(){
   if ($("site").value) return;
   $("erreur").style.display = "none";
@@ -173,6 +290,7 @@ function envoyer(){
     return;
   }
 
+  var unions = lireUnions();
   var code = "MEM-" + new Date().getFullYear() + "-" + Math.floor(10000 + Math.random() * 90000);
   var d = {
     code: code,
@@ -193,8 +311,14 @@ function envoyer(){
     naissance: val("naissance"),
     deces: val("deces"),
     pere: val("pere"),
+    pereCode: val("pere") ? pereCode : "",
+    pereLien: $("pereLien").value,
     mere: val("mere"),
-    conjoint: val("conjoint"),
+    mereCode: val("mere") ? mereCode : "",
+    mereLien: $("mereLien").value,
+    mereRang: val("mere") ? $("mereRang").value : "",
+    conjoint: unions.length ? unions[0].nom : "",
+    unions: unions,
     remarques: val("remarques"),
     incertain: $("incertain").checked
   };
@@ -217,7 +341,12 @@ function envoyer(){
 }
 
 function autrePersonne(){
-  ["nom","prenoms","sexe","vivant","naissance","deces","pere","mere","conjoint","remarques"].forEach(function(id){ $(id).value = ""; });
+  ["nom","prenoms","sexe","vivant","naissance","deces","pere","mere","remarques"].forEach(function(id){ $(id).value = ""; });
+  $("pereLien").value = "sur"; $("mereLien").value = "sur"; $("mereRang").value = "";
+  pereCode = ""; mereCode = "";
+  $("pereNote").className = "aide"; $("mereNote").className = "aide";
+  $("pereListe").innerHTML = ""; $("mereListe").innerHTML = "";
+  $("unions").innerHTML = "";
   $("incertain").checked = false;
   $("ok").checked = false;
   var b = $("envoi");
@@ -230,6 +359,8 @@ function autrePersonne(){
 
 $("envoi").addEventListener("click", envoyer);
 $("autre").addEventListener("click", autrePersonne);
+$("addUnion").addEventListener("click", ajouterUnion);
+$("sexe").addEventListener("change", majRangs);
 </script>
 <script src="protect.js" defer></script>
 </body>
