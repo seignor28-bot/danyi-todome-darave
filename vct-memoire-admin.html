@@ -30,6 +30,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .declarant{margin:10px 0 4px;padding-top:8px;border-top:1px solid #dbe6dd;font-size:15px}
 .declarant a{color:var(--v);font-weight:600}
 .vide{color:var(--doux)}
+.aide{font-size:14px;color:var(--doux);margin:4px 0 0}
 #compte{font-weight:600;margin:10px 0}
 #espace{display:none}
 </style>
@@ -82,14 +83,16 @@ var db = firebase.firestore();
 var auth = firebase.auth();
 var COLLECTION = "memoire_propositions";
 var STATUTS = { en_attente: "en attente", valide: "validée(s)", refuse: "refusée(s)" };
-var PUBLICS = ["code","nom","prenoms","sexe","vivant","naissance","deces","pere","mere","conjoint","famille","quartier","remarques","incertain","villageId"];
+var LIENS = { sur: "sûr", incertain: "incertain", conteste: "contesté" };
+var SITUATIONS = { en_cours: "en cours", terminee: "terminée", veuvage: "terminée par décès" };
+var PUBLICS = ["code","nom","prenoms","sexe","vivant","naissance","deces","pere","mere","conjoint","famille","quartier","remarques","incertain","villageId","pereCode","pereLien","mereCode","mereLien","mereRang","unions"];
 function versPublic(d){
   var o = {};
   PUBLICS.forEach(function(k){ if (d[k] !== undefined) o[k] = d[k]; });
   return o;
 }
 function pubRef(code){ return db.collection("memoire_publique").doc(code); }
-var AFFICHAGE = [["nom","Nom"],["prenoms","Prénoms"],["sexe","Sexe"],["vivant","Vivant"],["naissance","Naissance"],["deces","Décès"],["pere","Père"],["mere","Mère"],["conjoint","Conjoint(e)"],["famille","Famille"],["quartier","Quartier"],["remarques","Remarques"]];
+var AFFICHAGE = [["nom","Nom"],["prenoms","Prénoms"],["sexe","Sexe"],["vivant","Vivant"],["naissance","Naissance"],["deces","Décès"],["pere","Père"],["mere","Mère"],["famille","Famille"],["quartier","Quartier"],["remarques","Remarques"]];
 
 function $(id){ return document.getElementById(id); }
 function el(tag, cls, txt){
@@ -104,6 +107,20 @@ function msg(t){
   e.textContent = t;
   e.style.display = "block";
   window.scrollTo(0, 0);
+}
+function norm(s){ return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim(); }
+function memeNom(texte, p){
+  var t = norm(texte);
+  return !!t && (t === norm((p.prenoms || "") + " " + (p.nom || "")) || t === norm((p.nom || "") + " " + (p.prenoms || "")));
+}
+function trouver(pub, texte, sexe, sauf){
+  return pub.filter(function(p){ return p.code !== sauf && (!sexe || p.sexe === sexe) && memeNom(texte, p); });
+}
+function fusion(a, b){
+  var n = {};
+  Object.keys(a).forEach(function(k){ n[k] = a[k]; });
+  Object.keys(b).forEach(function(k){ n[k] = b[k]; });
+  return n;
 }
 
 auth.onAuthStateChanged(function(u){
@@ -153,18 +170,36 @@ function lienWhatsapp(num){
   return n ? "https://wa.me/" + n : "";
 }
 
+function ligne(c, titre, texte){
+  var p = el("p", "ligne");
+  p.appendChild(el("strong", "", titre + " : "));
+  p.appendChild(document.createTextNode(texte));
+  c.appendChild(p);
+}
+
 function carte(d){
   var c = el("article", "carte");
   c.appendChild(el("h3", "", (d.prenoms || "") + " " + String(d.nom || "").toUpperCase()));
   c.appendChild(el("p", "code", d.code + (d.incertain ? " · information incertaine" : "")));
   AFFICHAGE.forEach(function(x){
-    if (d[x[0]]){
-      var p = el("p", "ligne");
-      p.appendChild(el("strong", "", x[1] + " : "));
-      p.appendChild(document.createTextNode(d[x[0]]));
-      c.appendChild(p);
+    var t = d[x[0]];
+    if (!t) return;
+    if (x[0] === "pere"){
+      t += (d.pereCode ? " ✔ lié à " + d.pereCode : " (non lié à une fiche)") + (d.pereLien && d.pereLien !== "sur" ? " · lien " + (LIENS[d.pereLien] || d.pereLien) : "");
     }
+    if (x[0] === "mere"){
+      t += (d.mereCode ? " ✔ liée à " + d.mereCode : " (non liée à une fiche)") + (d.mereLien && d.mereLien !== "sur" ? " · lien " + (LIENS[d.mereLien] || d.mereLien) : "") + (d.mereRang ? " · " + d.mereRang + (d.mereRang === "1" ? "re" : "e") + " épouse du père" : "");
+    }
+    ligne(c, x[1], t);
   });
+  var us = d.unions || [];
+  if (us.length){
+    us.forEach(function(u, i){
+      ligne(c, "Union " + (i + 1), u.nom + " · " + (SITUATIONS[u.statut] || u.statut || "") + (u.rang ? " · " + u.rang + (u.rang === "1" ? "re" : "e") + " épouse" : "") + (u.code ? " ✔ liée à " + u.code : " (non liée à une fiche)"));
+    });
+  } else if (d.conjoint){
+    ligne(c, "Conjoint(e)", d.conjoint);
+  }
   if (d.statut === "valide"){
     c.appendChild(el("p", "ligne", d.publie ? "Publiable sur le site." : "Validée, mais non publiable (autorisation d’une personne vivante manquante)."));
   }
@@ -193,30 +228,53 @@ function bouton(txt, cls, fn){
   return b;
 }
 
-function maj(code, champs){
-  msg("");
-  db.collection(COLLECTION).doc(code).update(champs).then(charger).catch(function(){
-    msg("Modification impossible. Réessayez.");
-  });
-}
-
 function valider(d){
-  var publie = true;
-  if (d.vivant === "oui"){
-    publie = window.confirm("Cette personne est vivante. Confirmez-vous avoir son autorisation de publication ?");
-  }
   msg("");
-  var champs = {
-    statut: "valide",
-    publie: publie,
-    dateValidation: firebase.firestore.FieldValue.serverTimestamp()
-  };
-  var etape = publie ? pubRef(d.code).set(versPublic(d)) : Promise.resolve();
-  etape.then(function(){
-    return db.collection(COLLECTION).doc(d.code).update(champs);
-  }).then(function(){
-    if (!publie) return pubRef(d.code).delete();
-  }).then(charger).catch(function(){
+  var village = d.villageId || "danyi-todome-darave";
+  db.collection("memoire_publique").where("villageId", "==", village).get().then(function(snap){
+    var pub = [];
+    snap.forEach(function(x){ pub.push(x.data()); });
+    var dbl = pub.filter(function(p){
+      return p.code !== d.code && memeNom(d.prenoms + " " + d.nom, p) && p.quartier === d.quartier;
+    });
+    if (dbl.length && !window.confirm("Une fiche semblable est déjà publiée (" + dbl[0].code + "). Valider quand même ?")) return null;
+    var m = {};
+    [["pere","pereCode","M","le père"],["mere","mereCode","F","la mère"]].forEach(function(x){
+      if (d[x[0]] && !d[x[1]]){
+        var t = trouver(pub, d[x[0]], x[2], d.code);
+        if (t.length === 1 && window.confirm("Lier " + x[3] + " « " + d[x[0]] + " » à la fiche " + t[0].code + " (" + (t[0].quartier || "") + ") ?")) m[x[1]] = t[0].code;
+      }
+    });
+    if (d.unions && d.unions.length){
+      var opp = d.sexe === "M" ? "F" : (d.sexe === "F" ? "M" : "");
+      m.unions = d.unions.map(function(u){
+        if (u.nom && !u.code){
+          var t = trouver(pub, u.nom, opp, d.code);
+          if (t.length === 1 && window.confirm("Lier le conjoint « " + u.nom + " » à la fiche " + t[0].code + " (" + (t[0].quartier || "") + ") ?")) return fusion(u, { code: t[0].code });
+        }
+        return u;
+      });
+    }
+    return m;
+  }).then(function(m){
+    if (m === null) return;
+    var n = fusion(d, m);
+    var publie = true;
+    if (n.vivant === "oui"){
+      publie = window.confirm("Cette personne est vivante. Confirmez-vous avoir son autorisation de publication ?");
+    }
+    var champs = fusion(m, {
+      statut: "valide",
+      publie: publie,
+      dateValidation: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    var etape = publie ? pubRef(n.code).set(versPublic(n)) : Promise.resolve();
+    return etape.then(function(){
+      return db.collection(COLLECTION).doc(n.code).update(champs);
+    }).then(function(){
+      if (!publie) return pubRef(n.code).delete();
+    }).then(charger);
+  }).catch(function(){
     msg("Validation impossible. Réessayez.");
   });
 }
@@ -234,10 +292,7 @@ function enregistrerCorrection(d, m){
   msg("");
   db.collection(COLLECTION).doc(d.code).update(m).then(function(){
     if (d.statut === "valide" && d.publie){
-      var n = {};
-      Object.keys(d).forEach(function(k){ n[k] = d[k]; });
-      Object.keys(m).forEach(function(k){ n[k] = m[k]; });
-      return pubRef(d.code).set(versPublic(n));
+      return pubRef(d.code).set(versPublic(fusion(d, m)));
     }
   }).then(charger).catch(function(){
     msg("Modification impossible. Réessayez.");
@@ -254,20 +309,44 @@ function supprimer(d){
   });
 }
 
+function unionsEnTexte(us){
+  return (us || []).map(function(u){
+    return u.nom + " ; " + (u.statut || "en_cours") + " ; " + (u.rang || "") + " ; " + (u.code || "");
+  }).join("\n");
+}
+function texteEnUnions(t){
+  var us = [];
+  t.split("\n").forEach(function(l){
+    var p = l.split(";").map(function(x){ return x.trim(); });
+    if (!p[0]) return;
+    us.push({
+      nom: p[0],
+      statut: SITUATIONS[p[1]] ? p[1] : "en_cours",
+      rang: /^[1-6]$/.test(p[2] || "") ? p[2] : "",
+      code: p[3] || "",
+      ordre: us.length + 1
+    });
+  });
+  return us;
+}
+
 function corriger(d, c){
   c.textContent = "";
   c.appendChild(el("h3", "", "Corriger " + d.code));
-  var champs = [["nom","Nom","t"],["prenoms","Prénoms","t"],["sexe","Sexe","s"],["vivant","Vivant","v"],["naissance","Année de naissance","t"],["deces","Année de décès","t"],["pere","Père","t"],["mere","Mère","t"],["conjoint","Conjoint(e)","t"],["famille","Famille","t"],["quartier","Quartier","t"],["remarques","Remarques","a"]];
+  var champs = [["nom","Nom","t"],["prenoms","Prénoms","t"],["sexe","Sexe","s"],["vivant","Vivant","v"],["naissance","Année de naissance","t"],["deces","Année de décès","t"],["pere","Père (nom)","t"],["pereCode","Code de la fiche du père (MEM-…, vide si aucun)","t"],["pereLien","Lien avec le père","l"],["mere","Mère (nom)","t"],["mereCode","Code de la fiche de la mère (MEM-…, vide si aucun)","t"],["mereLien","Lien avec la mère","l"],["mereRang","Rang de la mère parmi les épouses du père","r"],["unions","Unions : une par ligne, sous la forme  Nom ; situation ; rang ; code  (situation : en_cours, terminee ou veuvage)","u"],["famille","Famille","t"],["quartier","Quartier","t"],["remarques","Remarques","a"]];
   var saisies = {};
   champs.forEach(function(x){
     var l = el("label", "", x[1]);
     var i;
-    if (x[2] === "a"){
+    if (x[2] === "a" || x[2] === "u"){
       i = el("textarea");
-      i.maxLength = 800;
-    } else if (x[2] === "s" || x[2] === "v"){
+      i.maxLength = x[2] === "u" ? 600 : 800;
+    } else if (x[2] === "s" || x[2] === "v" || x[2] === "l" || x[2] === "r"){
       i = el("select");
-      var opts = x[2] === "s" ? [["M","Masculin"],["F","Féminin"]] : [["oui","Oui"],["non","Non, décédée"]];
+      var opts = x[2] === "s" ? [["M","Masculin"],["F","Féminin"]]
+        : x[2] === "v" ? [["oui","Oui"],["non","Non, décédée"]]
+        : x[2] === "l" ? [["sur","Sûr"],["incertain","Incertain"],["conteste","Contesté"]]
+        : [["","Inconnu / sans objet"],["1","1re épouse"],["2","2e épouse"],["3","3e épouse"],["4","4e épouse"],["5","5e épouse"],["6","6e épouse"]];
       opts.forEach(function(o){
         var op = el("option", "", o[1]);
         op.value = o[0];
@@ -277,15 +356,19 @@ function corriger(d, c){
       i = el("input");
       i.maxLength = 100;
     }
-    i.value = d[x[0]] || "";
+    i.value = x[2] === "u" ? unionsEnTexte(d.unions) : (d[x[0]] || (x[2] === "l" ? "sur" : ""));
     saisies[x[0]] = i;
     c.appendChild(l);
     c.appendChild(i);
   });
   c.appendChild(bouton("Enregistrer", "", function(){
     var m = {};
-    Object.keys(saisies).forEach(function(k){ m[k] = saisies[k].value.trim(); });
+    Object.keys(saisies).forEach(function(k){
+      if (k !== "unions") m[k] = saisies[k].value.trim();
+    });
     if (!m.nom || !m.prenoms){ msg("Le nom et les prénoms sont obligatoires."); return; }
+    m.unions = texteEnUnions(saisies.unions.value);
+    m.conjoint = m.unions.length ? m.unions[0].nom : "";
     enregistrerCorrection(d, m);
   }));
   c.appendChild(bouton("Annuler", "clair", charger));
