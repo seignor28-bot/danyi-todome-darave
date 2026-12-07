@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Petites annonces – Validation</title>
+<style>
+:root{--vf:#14452f;--v:#1f6b3a;--or:#c9a227;--fond:#f3f7f3;--t:#1b2a21;--doux:#4d5e54;--rouge:#8a2b2b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--t);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.5;padding-bottom:env(safe-area-inset-bottom,0px)}
+header{background:var(--vf);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 18px}
+header a{color:#e9d9a0;text-decoration:none;font-size:15px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:25px;line-height:1.2;margin:8px 0 4px}
+header p{margin:0;color:#e4efe7;font-size:15px}
+main{max-width:42em;margin:0 auto;padding:18px 16px 30px}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #b9c9bd;border-radius:6px;font-size:16px;font-family:inherit;color:var(--t);background:#fff}
+textarea{min-height:80px}
+button{font-family:inherit;font-size:15px;font-weight:700;border-radius:6px;padding:11px 14px;border:2px solid var(--v);background:var(--v);color:#fff;margin:6px 6px 0 0}
+button.clair{background:#fff;color:var(--vf)}
+button.danger{background:#fff;color:var(--rouge);border-color:var(--rouge)}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.boite{background:#fff;border-left:5px solid var(--or);padding:14px 16px;margin:0 0 16px}
+.erreur{display:none;border-left:5px solid var(--rouge);background:#fff;color:#7a1f1f;padding:10px 14px;margin:0 0 14px}
+.carte{background:#fff;border-left:5px solid var(--v);padding:14px 16px;margin:0 0 16px}
+.carte h3{font-family:Georgia,"Times New Roman",serif;font-size:20px;margin:0 0 2px;color:var(--vf)}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(--doux);margin:0 0 8px}
+.ligne{margin:2px 0}
+.declarant{margin:10px 0 4px;padding-top:8px;border-top:1px solid #dbe6dd;font-size:15px}
+.declarant a{color:var(--v);font-weight:600}
+.vide{color:var(--doux)}
+.aide{font-size:14px;color:var(--doux);margin:4px 0 0}
+#compte{font-weight:600;margin:10px 0}
+#espace{display:none}
+.fiche{background:#fff;border-left:5px solid var(--or);padding:12px 14px;margin:0 0 14px}
+.fiche h3{margin:0 0 4px;font-size:18px;color:var(--vf)}
+.fiche p{margin:3px 0;font-size:15px}
+.bts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.bts button,.bts a{flex:1 1 40%;text-align:center;text-decoration:none;border-radius:6px;padding:11px 8px;font-size:15px;font-weight:700;font-family:inherit;border:2px solid var(--v);background:#fff;color:var(--vf)}
+.bts .v{background:var(--v);color:#fff}
+.bts .s{border-color:var(--rouge);color:var(--rouge)}
+</style>
+</head>
+<body>
+<header>
+<a href="vct-petites-annonces.html">← Page annonces</a>
+<h1>Validation des annonces</h1>
+<p>Espace réservé au fondateur</p>
+</header>
+<main>
+<p class="erreur" id="erreur" role="alert"></p>
+<div id="connexion" class="boite">
+<label for="email">Adresse e-mail</label>
+<input id="email" type="email" autocomplete="username">
+<label for="mdp">Mot de passe</label>
+<input id="mdp" type="password" autocomplete="current-password">
+<button type="button" id="btnConnexion">Se connecter</button>
+</div>
+<div id="espace" style="display:none">
+<label for="filtre">Afficher</label>
+<select id="filtre">
+<option value="en_attente">En attente</option>
+<option value="publie">Publiées</option>
+<option value="refuse">Refusées</option>
+</select>
+<p id="compte"></p>
+<div id="liste"></div>
+<p><button type="button" id="btnSortie">Se déconnecter</button></p>
+</div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyAQDquVqKsi0ZlE5_ZpDd_OOj36JxqlMLk",
+  authDomain: "danyi-todome-darave.firebaseapp.com",
+  projectId: "danyi-todome-darave",
+  storageBucket: "danyi-todome-darave.firebasestorage.app",
+  messagingSenderId: "67769445358",
+  appId: "1:67769445358:web:634e48fc3af89dd56abcff"
+});
+var auth = firebase.auth();
+var db = firebase.firestore();
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function erreur(t){var e=$("erreur");e.textContent=t||"";e.style.display=t?"block":"none"}
+function charger(){
+  erreur("");
+  $("liste").innerHTML="<p>Chargement…</p>";
+  db.collection("live_annonces").where("statut","==",$("filtre").value).get().then(function(snap){
+    var l=[];snap.forEach(function(d){var x=d.data();x._id=d.id;l.push(x)});
+    l.sort(function(a,b){var A=a.date&&a.date.seconds||0,B=b.date&&b.date.seconds||0;return B-A});
+    $("compte").textContent=l.length+" demande(s)";
+    if(!l.length){$("liste").innerHTML="<p>Aucune demande dans cette liste.</p>";return}
+    var h="";
+    l.forEach(function(x){
+      var tel=String(x.whatsapp||"").replace(/[^0-9]/g,"");
+      if(tel.length===8)tel="228"+tel;
+      var d=x.date&&x.date.seconds?new Date(x.date.seconds*1000).toLocaleString("fr-FR"):"";
+      h+='<div class="fiche"><h3>'+esc(x.titre)+'</h3>'
+        +'<p><strong>'+esc(x._id)+'</strong> · '+esc(d)+'</p>'
+        +'<p>Catégorie : '+esc(x.categorie)+' · Village : '+esc(x.villageId)+'</p>'
+        +'<p>'+esc(x.texte)+'</p>'
+        +'<p>Par : '+esc(x.nom)+' · WhatsApp : '+esc(x.whatsapp)+'</p>'
+        +'<div class="bts">'
+        +'<a href="https://wa.me/'+tel+'" target="_blank" rel="noopener">WhatsApp</a>'
+        +(x.statut!=="publie"?'<button class="v" data-a="publie" data-id="'+esc(x._id)+'">Publier</button>':'')
+        +(x.statut!=="refuse"?'<button data-a="refuse" data-id="'+esc(x._id)+'">Refuser</button>':'')
+        +'<button class="s" data-a="suppr" data-id="'+esc(x._id)+'">Supprimer</button>'
+        +'</div></div>';
+    });
+    $("liste").innerHTML=h;
+  }).catch(function(){$("liste").innerHTML="";erreur("Lecture impossible. Vérifiez que vous êtes connecté avec le compte administrateur.")});
+}
+$("liste").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-a]");if(!b)return;
+  var id=b.getAttribute("data-id"),a=b.getAttribute("data-a");
+  var ref=db.collection("live_annonces").doc(id);
+  var p;
+  if(a==="suppr"){
+    if(!confirm("Supprimer définitivement cette demande ?"))return;
+    p=ref.delete();
+  }else{
+    p=ref.update({statut:a});
+  }
+  p.then(charger).catch(function(){erreur("Action impossible.")});
+});
+$("filtre").addEventListener("change",charger);
+auth.onAuthStateChanged(function(u){
+  $("connexion").style.display=u?"none":"block";
+  $("espace").style.display=u?"block":"none";
+  if(u)charger();
+});
+$("btnConnexion").addEventListener("click",function(){
+  erreur("");
+  auth.signInWithEmailAndPassword($("email").value.trim(),$("mdp").value).catch(function(){erreur("Connexion impossible. Vérifiez l’e-mail et le mot de passe.")});
+});
+$("btnSortie").addEventListener("click",function(){auth.signOut()});
+</script>
+</body>
+</html>
