@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Ventes et commissions – VCT</title>
+<style>
+:root{--vf:#14452f;--v:#1f6b3a;--or:#c9a227;--fond:#f3f7f3;--t:#1b2a21;--doux:#4d5e54;--rouge:#8a2b2b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--t);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.5;padding-bottom:env(safe-area-inset-bottom,0px)}
+header{background:var(--vf);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 18px}
+header a{color:#e9d9a0;text-decoration:none;font-size:15px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:25px;line-height:1.2;margin:8px 0 4px}
+header p{margin:0;color:#e4efe7;font-size:15px}
+main{max-width:42em;margin:0 auto;padding:18px 16px 30px}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #b9c9bd;border-radius:6px;font-size:16px;font-family:inherit;color:var(--t);background:#fff}
+textarea{min-height:80px}
+button{font-family:inherit;font-size:15px;font-weight:700;border-radius:6px;padding:11px 14px;border:2px solid var(--v);background:var(--v);color:#fff;margin:6px 6px 0 0}
+button.clair{background:#fff;color:var(--vf)}
+button.danger{background:#fff;color:var(--rouge);border-color:var(--rouge)}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.boite{background:#fff;border-left:5px solid var(--or);padding:14px 16px;margin:0 0 16px}
+.erreur{display:none;border-left:5px solid var(--rouge);background:#fff;color:#7a1f1f;padding:10px 14px;margin:0 0 14px}
+.carte{background:#fff;border-left:5px solid var(--v);padding:14px 16px;margin:0 0 16px}
+.carte h3{font-family:Georgia,"Times New Roman",serif;font-size:20px;margin:0 0 2px;color:var(--vf)}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(--doux);margin:0 0 8px}
+.ligne{margin:2px 0}
+.declarant{margin:10px 0 4px;padding-top:8px;border-top:1px solid #dbe6dd;font-size:15px}
+.declarant a{color:var(--v);font-weight:600}
+.vide{color:var(--doux)}
+.aide{font-size:14px;color:var(--doux);margin:4px 0 0}
+#compte{font-weight:600;margin:10px 0}
+#espace{display:none}
+.fiche{background:#fff;border-left:5px solid var(--or);padding:12px 14px;margin:0 0 14px}
+.fiche h3{margin:0 0 4px;font-size:18px;color:var(--vf)}
+.fiche p{margin:3px 0;font-size:15px}
+.bts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.bts button,.bts a{flex:1 1 40%;text-align:center;text-decoration:none;border-radius:6px;padding:11px 8px;font-size:15px;font-weight:700;font-family:inherit;border:2px solid var(--v);background:#fff;color:var(--vf)}
+.bts .v{background:var(--v);color:#fff}
+.bts .s{border-color:var(--rouge);color:var(--rouge)}
+.tot{background:#fff;border-left:5px solid var(--v);padding:10px 14px;margin:0 0 14px;font-size:15px}
+.tot strong{color:var(--vf)}
+.pay{color:var(--v);font-weight:700}.due{color:var(--rouge);font-weight:700}
+</style>
+</head>
+<body>
+<header>
+<a href="vct-partenaire-admin.html">← Demandes partenaires</a>
+<h1>Ventes et commissions</h1>
+<p>Espace réservé au fondateur</p>
+</header>
+<main>
+<p class="erreur" id="erreur" role="alert"></p>
+<div id="connexion" class="boite">
+<label for="email">Adresse e-mail</label>
+<input id="email" type="email" autocomplete="username">
+<label for="mdp">Mot de passe</label>
+<input id="mdp" type="password" autocomplete="current-password">
+<button type="button" id="btnConnexion">Se connecter</button>
+</div>
+<div id="espace" style="display:none">
+<div class="boite">
+<h2 style="margin:0 0 4px;font-size:19px">Enregistrer une vente</h2>
+<label for="p">Partenaire (nom)</label><input id="p" maxlength="100">
+<label for="o">Offre vendue</label><input id="o" maxlength="100" placeholder="Ex. : bannière accueil 1 mois">
+<label for="m">Montant (FCFA)</label><input id="m" type="number" inputmode="numeric" min="0">
+<label for="r">Code du représentant (facultatif)</label><input id="r" maxlength="30" autocapitalize="characters">
+<label for="t">Taux de commission (%)</label><input id="t" type="number" inputmode="decimal" min="0" max="100" placeholder="Ex. : 10">
+<label for="s">Paiement</label>
+<select id="s"><option value="a_payer">À payer</option><option value="paye">Payé</option></select>
+<label for="n">Note (facultatif)</label><input id="n" maxlength="200">
+<button type="button" id="btnAjout">Enregistrer</button>
+</div>
+<label for="mois">Mois</label>
+<select id="mois"></select>
+<div id="totaux"></div>
+<div id="liste"></div>
+<p><button type="button" id="btnSortie">Se déconnecter</button></p>
+</div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyAQDquVqKsi0ZlE5_ZpDd_OOj36JxqlMLk",
+  authDomain: "danyi-todome-darave.firebaseapp.com",
+  projectId: "danyi-todome-darave",
+  storageBucket: "danyi-todome-darave.firebasestorage.app",
+  messagingSenderId: "67769445358",
+  appId: "1:67769445358:web:634e48fc3af89dd56abcff"
+});
+var auth = firebase.auth();
+var db = firebase.firestore();
+var DATA = [];
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function fcfa(n){return Math.round(n).toLocaleString("fr-FR")+" FCFA"}
+function erreur(t){var e=$("erreur");e.textContent=t||"";e.style.display=t?"block":"none"}
+function moisDe(x){var d=x.date&&x.date.seconds?new Date(x.date.seconds*1000):new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)}
+function charger(){
+  erreur("");
+  db.collection("ventes").get().then(function(snap){
+    DATA=[];snap.forEach(function(d){var x=d.data();x._id=d.id;x._mois=x.mois||moisDe(x);DATA.push(x)});
+    DATA.sort(function(a,b){return (b.date&&b.date.seconds||0)-(a.date&&a.date.seconds||0)});
+    var ms={};DATA.forEach(function(x){ms[x._mois]=1});
+    var cle=Object.keys(ms).sort().reverse();
+    var cur=$("mois").value;
+    var h='<option value="tous">Tous les mois</option>';
+    cle.forEach(function(m){h+='<option value="'+m+'">'+m+'</option>'});
+    $("mois").innerHTML=h;
+    if(cur&&(cur==="tous"||ms[cur]))$("mois").value=cur;
+    afficher();
+  }).catch(function(){erreur("Lecture impossible. Vérifiez que vous êtes connecté avec le compte administrateur.")});
+}
+function afficher(){
+  var m=$("mois").value;
+  var l=DATA.filter(function(x){return m==="tous"||x._mois===m});
+  var tv=0,tc=0,tcd=0,par={};
+  l.forEach(function(x){
+    var c=Number(x.commission)||0;tv+=Number(x.montant)||0;tc+=c;
+    if(x.statut!=="paye")tcd+=c;
+    var k=x.repCode||"(sans représentant)";
+    if(!par[k])par[k]={v:0,c:0,d:0};
+    par[k].v+=Number(x.montant)||0;par[k].c+=c;if(x.statut!=="paye")par[k].d+=c;
+  });
+  var t='<div class="tot"><strong>'+l.length+' vente(s)</strong><br>Total des ventes : '+fcfa(tv)+'<br>Commissions : '+fcfa(tc)+'<br>Commissions restant à payer : '+fcfa(tcd)+'</div>';
+  Object.keys(par).sort().forEach(function(k){
+    t+='<div class="tot"><strong>'+esc(k)+'</strong><br>Ventes : '+fcfa(par[k].v)+' · Commission : '+fcfa(par[k].c)+' · Reste à payer : '+fcfa(par[k].d)+'</div>';
+  });
+  $("totaux").innerHTML=t;
+  var h="";
+  l.forEach(function(x){
+    var d=x.date&&x.date.seconds?new Date(x.date.seconds*1000).toLocaleDateString("fr-FR"):"";
+    h+='<div class="fiche"><h3>'+esc(x.partenaire)+'</h3>'
+      +'<p>'+esc(d)+' · '+esc(x.offre)+'</p>'
+      +'<p>Montant : '+fcfa(Number(x.montant)||0)+'</p>'
+      +'<p>Représentant : '+esc(x.repCode||"aucun")+' · Taux : '+esc(x.taux)+' % · Commission : '+fcfa(Number(x.commission)||0)+'</p>'
+      +'<p>Paiement : '+(x.statut==="paye"?'<span class="pay">Payé</span>':'<span class="due">À payer</span>')+'</p>'
+      +(x.note?'<p>Note : '+esc(x.note)+'</p>':'')
+      +'<div class="bts"><button class="v" data-a="bascule" data-id="'+esc(x._id)+'">'+(x.statut==="paye"?"Remettre à payer":"Marquer payé")+'</button>'
+      +'<button class="s" data-a="suppr" data-id="'+esc(x._id)+'">Supprimer</button></div></div>';
+  });
+  $("liste").innerHTML=h||"<p>Aucune vente enregistrée.</p>";
+}
+$("mois").addEventListener("change",afficher);
+$("btnAjout").addEventListener("click",function(){
+  erreur("");
+  var p=$("p").value.trim(),m=Number($("m").value),t=Number($("t").value||0);
+  if(p.length<2)return erreur("Écrivez le nom du partenaire.");
+  if(!(m>0))return erreur("Écrivez un montant valide.");
+  if(!(t>=0&&t<=100))return erreur("Le taux doit être entre 0 et 100.");
+  var rep=$("r").value.trim().toUpperCase();
+  var now=new Date();
+  db.collection("ventes").add({
+    partenaire:p,offre:$("o").value.trim(),montant:m,repCode:rep,taux:t,
+    commission:rep?Math.round(m*t/100):0,statut:$("s").value,note:$("n").value.trim(),
+    mois:now.getFullYear()+"-"+("0"+(now.getMonth()+1)).slice(-2),
+    date:firebase.firestore.FieldValue.serverTimestamp()
+  }).then(function(){
+    ["p","o","m","r","t","n"].forEach(function(i){$(i).value=""});
+    charger();
+  }).catch(function(){erreur("Enregistrement impossible.")});
+});
+$("liste").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-a]");if(!b)return;
+  var id=b.getAttribute("data-id"),a=b.getAttribute("data-a");
+  var ref=db.collection("ventes").doc(id),p;
+  if(a==="suppr"){
+    if(!confirm("Supprimer définitivement cette vente ?"))return;
+    p=ref.delete();
+  }else{
+    var x=DATA.filter(function(v){return v._id===id})[0];
+    p=ref.update({statut:x&&x.statut==="paye"?"a_payer":"paye"});
+  }
+  p.then(charger).catch(function(){erreur("Action impossible.")});
+});
+auth.onAuthStateChanged(function(u){
+  $("connexion").style.display=u?"none":"block";
+  $("espace").style.display=u?"block":"none";
+  if(u)charger();
+});
+$("btnConnexion").addEventListener("click",function(){
+  erreur("");
+  auth.signInWithEmailAndPassword($("email").value.trim(),$("mdp").value).catch(function(){erreur("Connexion impossible. Vérifiez l’e-mail et le mot de passe.")});
+});
+$("btnSortie").addEventListener("click",function(){auth.signOut()});
+</script>
+</body>
+</html>
