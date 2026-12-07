@@ -40,6 +40,8 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 .arb-role{font-size:13px;color:var(--doux);margin:0 0 2px}
 .arb-nom{font-weight:700;font-size:15px;line-height:1.3;word-wrap:break-word}
 .arb-dates{font-size:13px;color:var(--doux)}
+.arb-photo{display:block;width:64px;height:64px;object-fit:cover;border-radius:50%;border:2px solid var(--or);margin:4px auto 6px}
+.arb-moi .arb-photo{width:84px;height:84px}
 .arb-vide{border-style:dashed;border-color:var(--or)}
 .arb-alerte{font-size:12px;color:#8a2b2b;margin-top:4px}
 .arb-note-lien{font-size:12px;color:var(--doux);margin-top:4px}
@@ -85,6 +87,7 @@ firebase.initializeApp({
 var db = firebase.firestore();
 var PERSONNES = [];
 var BYCODE = {};
+var PHOTOS = {};
 var SITUATIONS = { en_cours: "union en cours", terminee: "union terminée", veuvage: "union terminée par décès" };
 
 function $(id){ return document.getElementById(id); }
@@ -117,6 +120,28 @@ function dates(p){
   return n + " – " + (p.deces ? String(p.deces) : "?");
 }
 function ordinal(r){ return r === "1" ? "1re" : r + "e"; }
+
+/* ---- Photos : lues seulement pour l'arbre, et seulement si elles sont publiées ---- */
+function chargerPhoto(code){
+  if (!PHOTOS[code]){
+    PHOTOS[code] = db.collection("memoire_photos").doc(code).get().then(function(s){
+      var d = s.exists ? s.data() : null;
+      var p = d && d.photo;
+      return (d && d.publie === true && typeof p === "string" && p.indexOf("data:image/jpeg;base64,") === 0) ? p : "";
+    }).catch(function(){ return ""; });
+  }
+  return PHOTOS[code];
+}
+function ajouterPhoto(b, p){
+  if (!p || p.aPhoto !== true || !p.code) return;
+  chargerPhoto(p.code).then(function(src){
+    if (!src) return;
+    var im = el("img", "arb-photo");
+    im.alt = "Photo de " + nomComplet(p);
+    im.src = src;
+    b.insertBefore(im, b.childNodes[1] || null);
+  });
+}
 
 /* ---- Liens entre les fiches : par code, sinon par le nom écrit ---- */
 function trouver(nom, exclure, sexe){
@@ -241,6 +266,7 @@ function boite(titre, p, nomTexte, cls, note){
     b.appendChild(el("div", "arb-nom", nomComplet(p)));
     b.appendChild(el("div", "arb-dates", dates(p)));
     if (estOui(p.incertain)) b.appendChild(el("div", "arb-alerte", "Information incertaine"));
+    ajouterPhoto(b, p);
   } else if (nomTexte){
     b.className += " arb-vide";
     b.appendChild(el("div", "arb-nom", nomTexte));
