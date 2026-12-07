@@ -96,19 +96,19 @@ function carteVote(x){
   c.appendChild(el("h2",null,x.titre));
   var cle="vct_vote_"+x.id;
   if(lire(cle)!==null){resultats(c,x);c.appendChild(partage(x.titre));return c}
-  var z=el("div");
+  var z=el("div"),pb=partage(x.titre);
   x.choix.forEach(function(ch,i){
     var b=el("button","ch",ch);b.type="button";
     b.onclick=function(){
       var bs=z.getElementsByTagName("button");for(var k=0;k<bs.length;k++)bs[k].disabled=true;
       db.collection("live_votes").doc(x.id+"_"+appareil()).set({
         interactionId:x.id,choix:i,villageId:V,date:firebase.firestore.FieldValue.serverTimestamp()
-      }).then(function(){ecrire(cle,String(i));z.remove();resultats(c,x);c.appendChild(partage(x.titre))})
-      .catch(function(){ecrire(cle,"deja");z.remove();c.insertBefore(el("p","aide","Vous avez déjà voté. Voici les résultats."),z);resultats(c,x);c.appendChild(partage(x.titre))});
+      }).then(function(){ecrire(cle,String(i));z.remove();pb.remove();resultats(c,x);c.appendChild(partage(x.titre))})
+      .catch(function(){ecrire(cle,"deja");z.remove();pb.remove();c.insertBefore(el("p","aide","Vous avez déjà voté. Voici les résultats."),z);resultats(c,x);c.appendChild(partage(x.titre))});
     };
     z.appendChild(b);
   });
-  c.appendChild(z);c.appendChild(partage(x.titre));
+  c.appendChild(z);c.appendChild(pb);
   return c;
 }
 function cartePhoto(x){
