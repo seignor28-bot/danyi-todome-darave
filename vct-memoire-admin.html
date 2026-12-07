@@ -31,6 +31,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .declarant a{color:var(--v);font-weight:600}
 .vide{color:var(--doux)}
 .aide{font-size:14px;color:var(--doux);margin:4px 0 0}
+.photo-fiche{display:block;max-width:180px;width:100%;height:auto;border:3px solid var(--or);border-radius:6px;margin:8px 0 4px}
 #compte{font-weight:600;margin:10px 0}
 #espace{display:none}
 </style>
@@ -85,13 +86,14 @@ var COLLECTION = "memoire_propositions";
 var STATUTS = { en_attente: "en attente", valide: "validée(s)", refuse: "refusée(s)" };
 var LIENS = { sur: "sûr", incertain: "incertain", conteste: "contesté" };
 var SITUATIONS = { en_cours: "en cours", terminee: "terminée", veuvage: "terminée par décès" };
-var PUBLICS = ["code","nom","prenoms","sexe","vivant","naissance","deces","pere","mere","conjoint","famille","quartier","remarques","incertain","villageId","pereCode","pereLien","mereCode","mereLien","mereRang","unions"];
+var PUBLICS = ["code","nom","prenoms","sexe","vivant","naissance","deces","pere","mere","conjoint","famille","quartier","remarques","incertain","villageId","pereCode","pereLien","mereCode","mereLien","mereRang","unions","aPhoto"];
 function versPublic(d){
   var o = {};
   PUBLICS.forEach(function(k){ if (d[k] !== undefined) o[k] = d[k]; });
   return o;
 }
 function pubRef(code){ return db.collection("memoire_publique").doc(code); }
+function photoRef(code){ return db.collection("memoire_photos").doc(code); }
 var AFFICHAGE = [["nom","Nom"],["prenoms","Prénoms"],["sexe","Sexe"],["vivant","Vivant"],["naissance","Naissance"],["deces","Décès"],["pere","Père"],["mere","Mère"],["famille","Famille"],["quartier","Quartier"],["remarques","Remarques"]];
 
 function $(id){ return document.getElementById(id); }
@@ -177,6 +179,30 @@ function ligne(c, titre, texte){
   c.appendChild(p);
 }
 
+function afficherPhoto(c, d){
+  var bloc = el("div", "ligne");
+  bloc.appendChild(el("strong", "", "Photo : "));
+  var etat = el("span", "", "chargement...");
+  bloc.appendChild(etat);
+  c.appendChild(bloc);
+  photoRef(d.code).get().then(function(s){
+    var p = s.exists ? s.data().photo : "";
+    if (typeof p === "string" && p.indexOf("data:image/jpeg;base64,") === 0){
+      etat.textContent = "";
+      var im = el("img", "photo-fiche");
+      im.alt = "Photo proposée";
+      im.src = p;
+      bloc.appendChild(im);
+      var publiee = s.data().publie === true;
+      bloc.appendChild(el("span", "aide", publiee ? "Photo publiée sur le site." : "Photo visible par vous seul. Elle ne sera publiée que si vous validez la fiche."));
+    } else {
+      etat.textContent = "annoncée, mais non reçue.";
+    }
+  }).catch(function(){
+    etat.textContent = "lecture impossible.";
+  });
+}
+
 function carte(d){
   var c = el("article", "carte");
   c.appendChild(el("h3", "", (d.prenoms || "") + " " + String(d.nom || "").toUpperCase()));
@@ -200,6 +226,7 @@ function carte(d){
   } else if (d.conjoint){
     ligne(c, "Conjoint(e)", d.conjoint);
   }
+  if (d.aPhoto) afficherPhoto(c, d);
   if (d.statut === "valide"){
     c.appendChild(el("p", "ligne", d.publie ? "Publiable sur le site." : "Validée, mais non publiable (autorisation d’une personne vivante manquante)."));
   }
@@ -216,6 +243,7 @@ function carte(d){
 
   if (d.statut !== "valide") c.appendChild(bouton("Valider", "", function(){ valider(d); }));
   c.appendChild(bouton("Corriger", "clair", function(){ corriger(d, c); }));
+  if (d.aPhoto) c.appendChild(bouton("Retirer la photo", "danger", function(){ retirerPhoto(d); }));
   if (d.statut !== "refuse") c.appendChild(bouton("Refuser", "danger", function(){ refuser(d); }));
   c.appendChild(bouton("Supprimer", "danger", function(){ supprimer(d); }));
   return c;
@@ -261,7 +289,7 @@ function valider(d){
     var n = fusion(d, m);
     var publie = true;
     if (n.vivant === "oui"){
-      publie = window.confirm("Cette personne est vivante. Confirmez-vous avoir son autorisation de publication ?");
+      publie = window.confirm("Cette personne est vivante. Confirmez-vous avoir son autorisation de publication (fiche et photo) ?");
     }
     var champs = fusion(m, {
       statut: "valide",
@@ -273,6 +301,8 @@ function valider(d){
       return db.collection(COLLECTION).doc(n.code).update(champs);
     }).then(function(){
       if (!publie) return pubRef(n.code).delete();
+    }).then(function(){
+      if (n.aPhoto) return photoRef(n.code).update({ publie: publie }).catch(function(){});
     }).then(charger);
   }).catch(function(){
     msg("Validation impossible. Réessayez.");
@@ -283,8 +313,22 @@ function refuser(d){
   msg("");
   db.collection(COLLECTION).doc(d.code).update({ statut: "refuse", publie: false }).then(function(){
     return pubRef(d.code).delete();
+  }).then(function(){
+    if (d.aPhoto) return photoRef(d.code).update({ publie: false }).catch(function(){});
   }).then(charger).catch(function(){
     msg("Modification impossible. Réessayez.");
+  });
+}
+
+function retirerPhoto(d){
+  if (!window.confirm("Retirer définitivement la photo de la fiche " + d.code + " ?")) return;
+  msg("");
+  photoRef(d.code).delete().then(function(){
+    return db.collection(COLLECTION).doc(d.code).update({ aPhoto: false });
+  }).then(function(){
+    if (d.statut === "valide" && d.publie) return pubRef(d.code).update({ aPhoto: false }).catch(function(){});
+  }).then(charger).catch(function(){
+    msg("Retrait impossible. Réessayez.");
   });
 }
 
@@ -300,10 +344,12 @@ function enregistrerCorrection(d, m){
 }
 
 function supprimer(d){
-  if (!window.confirm("Supprimer définitivement la proposition " + d.code + " ?")) return;
+  if (!window.confirm("Supprimer définitivement la proposition " + d.code + " (et sa photo) ?")) return;
   msg("");
   db.collection(COLLECTION).doc(d.code).delete().then(function(){
     return pubRef(d.code).delete();
+  }).then(function(){
+    return photoRef(d.code).delete();
   }).then(charger).catch(function(){
     msg("Suppression impossible. Réessayez.");
   });
