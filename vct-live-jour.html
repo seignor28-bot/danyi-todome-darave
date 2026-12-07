@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aujourd’hui – VCT Live</title>
+<style>
+:root{--vf:#14452f;--v:#1f6b3a;--or:#c9a227;--fond:#f3f7f3;--t:#1b2a21;--doux:#4d5e54}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--t);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;line-height:1.55;padding-bottom:env(safe-area-inset-bottom,0px)}
+header{background:var(--vf);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 22px}
+header a{color:#e9d9a0;text-decoration:none;font-size:15px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:27px;line-height:1.2;margin:10px 0 8px}
+header p{margin:0;color:#e4efe7}
+main{max-width:40em;margin:0 auto;padding:20px 20px 10px}
+fieldset{border:0;border-left:5px solid var(--or);background:#fff;margin:0 0 18px;padding:14px 16px}
+legend{font-family:Georgia,"Times New Roman",serif;font-size:20px;font-weight:700;color:var(--vf);padding:0 6px}
+label{display:block;font-weight:600;font-size:15px;margin:12px 0 4px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #b9c9bd;border-radius:6px;font-size:16px;font-family:inherit;color:var(--t);background:#fff}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+textarea{min-height:80px}
+.aide{font-size:14px;color:var(--doux);margin:4px 0 0}
+.case{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-weight:400;font-size:15px}
+.case input{width:22px;height:22px;flex:0 0 22px;margin:2px 0 0}
+.hp{position:absolute;left:-9999px}
+.sug{display:block;width:100%;text-align:left;background:#eef5ef;color:var(--t);border:1px solid #b9c9bd;border-radius:6px;padding:10px 12px;margin:4px 0 0;font-size:15px;font-family:inherit}
+.ok{color:var(--v);font-weight:600}
+.union{border-top:2px dashed #c9d8cd;margin-top:14px;padding-top:4px}
+button.secondaire{background:#fff;color:var(--vf);border:2px solid var(--v);border-radius:6px;padding:12px 14px;font-size:16px;font-weight:700;margin-top:12px;font-family:inherit;width:100%}
+button.principal{width:100%;background:var(--v);color:#fff;border:2px solid var(--v);border-radius:6px;padding:15px;font-size:17px;font-weight:700;margin:6px 0 10px;font-family:inherit}
+button.principal:disabled{opacity:.6}
+.res{display:none;background:var(--vf);color:#fff;padding:18px 20px;margin:0 0 18px}
+.res strong{color:#f1e3ae}
+.res .code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px;color:#f1e3ae;margin:6px 0}
+.res button{background:#fff;color:var(--vf);border:0;border-radius:6px;padding:12px 16px;font-size:16px;font-weight:700;margin-top:8px;font-family:inherit}
+.erreur{display:none;border-left:5px solid #a33;background:#fff;color:#7a1f1f;padding:10px 14px;margin:0 0 14px}
+footer{max-width:40em;margin:0 auto;padding:14px 20px 30px;font-size:14px;color:var(--doux)}
+.carte{background:#fff;border-left:5px solid var(--or);padding:14px;margin:0 0 16px}
+.carte h2{margin:0 0 10px;font-size:20px;color:var(--vf)}
+.etq{display:inline-block;background:#f1e3ae;color:#4a3d05;font-size:13px;font-weight:700;padding:2px 8px;border-radius:4px;margin-bottom:8px}
+.ch{display:block;width:100%;text-align:left;margin:0 0 10px;padding:13px;font-size:17px;font-family:inherit;border:2px solid var(--v);background:#fff;color:var(--vf);border-radius:8px}
+.bar{margin:0 0 10px}.bar span{display:block;font-size:16px;margin-bottom:3px}
+.bar div{background:#e3ece6;border-radius:6px;overflow:hidden}.bar i{display:block;height:14px;background:var(--v)}
+.carte img{max-width:100%;height:auto;display:block;margin:0 0 10px;border-radius:6px}
+a.wab{display:block;text-align:center;background:#25d366;color:#063b1a;font-weight:700;text-decoration:none;padding:12px;border-radius:8px;margin-top:10px}
+.vide{background:#fff;border-left:5px solid var(--or);padding:12px 14px}
+</style>
+</head>
+<body>
+<header>
+<a href="index.html">← Retour à l’accueil</a>
+<h1>Aujourd’hui sur VCT</h1>
+<p>La question du jour, le sondage et la photo du jour.</p>
+</header>
+<main>
+<div id="zone"><p>Chargement…</p></div>
+</main>
+<footer>VILLAGE CONNECT TOGO – Ensemble, connectons nos villages. Votre vote est anonyme.</footer>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyAQDquVqKsi0ZlE5_ZpDd_OOj36JxqlMLk",
+  authDomain: "danyi-todome-darave.firebaseapp.com",
+  projectId: "danyi-todome-darave",
+  storageBucket: "danyi-todome-darave.firebasestorage.app",
+  messagingSenderId: "67769445358",
+  appId: "1:67769445358:web:634e48fc3af89dd56abcff"
+});
+var db=firebase.firestore();
+function $(i){return document.getElementById(i)}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function village(){var m=/[?&]village=([a-z0-9-]+)/.exec(location.search);return m?m[1]:"danyi-todome-darave"}
+var V=village(),MEM={};
+function lire(k){try{return localStorage.getItem(k)}catch(e){return MEM[k]||null}}
+function ecrire(k,v){try{localStorage.setItem(k,v)}catch(e){MEM[k]=v}}
+function appareil(){var d=lire("vct_appareil");if(!d){d="";var c="abcdefghjkmnpqrstuvwxyz23456789";for(var i=0;i<16;i++)d+=c.charAt(Math.floor(Math.random()*c.length));ecrire("vct_appareil",d)}return d}
+function partage(titre){var a=el("a","wab","Partager sur WhatsApp");a.href="https://wa.me/?text="+encodeURIComponent(titre+" — "+location.href);a.target="_blank";a.rel="noopener";return a}
+function resultats(carte,x){
+  var z=el("div");carte.appendChild(z);z.appendChild(el("p",null,"Chargement des résultats…"));
+  db.collection("live_votes").where("interactionId","==",x.id).get().then(function(s){
+    var n=[],t=0;for(var i=0;i<x.choix.length;i++)n.push(0);
+    s.forEach(function(d){var c=d.data().choix;if(c>=0&&c<n.length){n[c]++;t++}});
+    z.textContent="";
+    x.choix.forEach(function(ch,i){
+      var p=t?Math.round(n[i]*100/t):0;
+      var b=el("div","bar");b.appendChild(el("span",null,ch+" — "+p+" %"));
+      var f=el("div");var r=el("i");r.style.width=p+"%";f.appendChild(r);b.appendChild(f);z.appendChild(b);
+    });
+    z.appendChild(el("p","aide",t+" vote(s)"));
+  }).catch(function(){z.textContent="Résultats indisponibles pour le moment."});
+}
+function carteVote(x){
+  var c=el("div","carte");
+  c.appendChild(el("span","etq",x.type==="question"?"Question du jour":"Sondage"));
+  c.appendChild(el("h2",null,x.titre));
+  var cle="vct_vote_"+x.id;
+  if(lire(cle)!==null){resultats(c,x);c.appendChild(partage(x.titre));return c}
+  var z=el("div");
+  x.choix.forEach(function(ch,i){
+    var b=el("button","ch",ch);b.type="button";
+    b.onclick=function(){
+      var bs=z.getElementsByTagName("button");for(var k=0;k<bs.length;k++)bs[k].disabled=true;
+      db.collection("live_votes").doc(x.id+"_"+appareil()).set({
+        interactionId:x.id,choix:i,villageId:V,date:firebase.firestore.FieldValue.serverTimestamp()
+      }).then(function(){ecrire(cle,String(i));z.remove();resultats(c,x);c.appendChild(partage(x.titre))})
+      .catch(function(){ecrire(cle,"deja");z.remove();c.insertBefore(el("p","aide","Vous avez déjà voté. Voici les résultats."),z);resultats(c,x);c.appendChild(partage(x.titre))});
+    };
+    z.appendChild(b);
+  });
+  c.appendChild(z);c.appendChild(partage(x.titre));
+  return c;
+}
+function cartePhoto(x){
+  var c=el("div","carte");
+  c.appendChild(el("span","etq","Photo du jour"));
+  c.appendChild(el("h2",null,x.titre));
+  if(x.imageUrl){var im=document.createElement("img");im.src=x.imageUrl;im.alt=x.legende||x.titre;c.appendChild(im)}
+  if(x.legende)c.appendChild(el("p",null,x.legende));
+  c.appendChild(partage(x.titre));
+  return c;
+}
+db.collection("live_interactions").where("villageId","==",V).where("statut","==","publie").get().then(function(s){
+  var l=[];s.forEach(function(d){var x=d.data();x.id=d.id;l.push(x)});
+  l.sort(function(a,b){return (b.date&&b.date.seconds||0)-(a.date&&a.date.seconds||0)});
+  var v=l.filter(function(x){return x.type==="question"||x.type==="sondage"})[0];
+  var p=l.filter(function(x){return x.type==="photo"})[0];
+  var z=$("zone");z.textContent="";
+  if(v&&v.choix&&v.choix.length>=2)z.appendChild(carteVote(v));
+  if(p)z.appendChild(cartePhoto(p));
+  if(!z.firstChild)z.appendChild(el("p","vide","Rien pour aujourd’hui. Revenez demain."));
+}).catch(function(){$("zone").textContent="";$("zone").appendChild(el("p","vide","Chargement impossible. Vérifiez votre connexion et réessayez."))});
+</script>
+<script src="protect.js" defer></script>
+</body>
+</html>

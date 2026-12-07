@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Question, sondage, photo – Administration</title>
+<style>
+:root{--vf:#14452f;--v:#1f6b3a;--or:#c9a227;--fond:#f3f7f3;--t:#1b2a21;--doux:#4d5e54;--rouge:#8a2b2b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--t);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.5;padding-bottom:env(safe-area-inset-bottom,0px)}
+header{background:var(--vf);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 18px}
+header a{color:#e9d9a0;text-decoration:none;font-size:15px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:25px;line-height:1.2;margin:8px 0 4px}
+header p{margin:0;color:#e4efe7;font-size:15px}
+main{max-width:42em;margin:0 auto;padding:18px 16px 30px}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #b9c9bd;border-radius:6px;font-size:16px;font-family:inherit;color:var(--t);background:#fff}
+textarea{min-height:80px}
+button{font-family:inherit;font-size:15px;font-weight:700;border-radius:6px;padding:11px 14px;border:2px solid var(--v);background:var(--v);color:#fff;margin:6px 6px 0 0}
+button.clair{background:#fff;color:var(--vf)}
+button.danger{background:#fff;color:var(--rouge);border-color:var(--rouge)}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.boite{background:#fff;border-left:5px solid var(--or);padding:14px 16px;margin:0 0 16px}
+.erreur{display:none;border-left:5px solid var(--rouge);background:#fff;color:#7a1f1f;padding:10px 14px;margin:0 0 14px}
+.carte{background:#fff;border-left:5px solid var(--v);padding:14px 16px;margin:0 0 16px}
+.carte h3{font-family:Georgia,"Times New Roman",serif;font-size:20px;margin:0 0 2px;color:var(--vf)}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(--doux);margin:0 0 8px}
+.ligne{margin:2px 0}
+.declarant{margin:10px 0 4px;padding-top:8px;border-top:1px solid #dbe6dd;font-size:15px}
+.declarant a{color:var(--v);font-weight:600}
+.vide{color:var(--doux)}
+.aide{font-size:14px;color:var(--doux);margin:4px 0 0}
+#compte{font-weight:600;margin:10px 0}
+#espace{display:none}
+.fiche{background:#fff;border-left:5px solid var(--or);padding:12px 14px;margin:0 0 14px}
+.fiche h3{margin:0 0 4px;font-size:18px;color:var(--vf)}
+.fiche p{margin:3px 0;font-size:15px}
+.bts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.bts button,.bts a{flex:1 1 40%;text-align:center;text-decoration:none;border-radius:6px;padding:11px 8px;font-size:15px;font-weight:700;font-family:inherit;border:2px solid var(--v);background:#fff;color:var(--vf)}
+.bts .v{background:var(--v);color:#fff}
+.bts .s{border-color:var(--rouge);color:var(--rouge)}
+.tot{background:#fff;border-left:5px solid var(--v);padding:10px 14px;margin:0 0 14px;font-size:15px}
+.tot strong{color:var(--vf)}
+.pay{color:var(--v);font-weight:700}.due{color:var(--rouge);font-weight:700}
+</style>
+</head>
+<body>
+<header>
+<a href="vct-live-admin.html">← Actualités</a>
+<h1>Question, sondage, photo</h1>
+<p>Espace réservé au fondateur</p>
+</header>
+<main>
+<p class="erreur" id="erreur" role="alert"></p>
+<div id="connexion" class="boite">
+<label for="email">Adresse e-mail</label>
+<input id="email" type="email" autocomplete="username">
+<label for="mdp">Mot de passe</label>
+<input id="mdp" type="password" autocomplete="current-password">
+<button type="button" id="btnConnexion">Se connecter</button>
+</div>
+<div id="espace" style="display:none">
+<div class="boite">
+<h2 style="margin:0 0 4px;font-size:19px">Nouvelle publication</h2>
+<label for="ty">Type</label>
+<select id="ty"><option value="question">Question du jour</option><option value="sondage">Sondage</option><option value="photo">Photo du jour</option></select>
+<label for="ti">Titre ou question</label><input id="ti" maxlength="140">
+<div id="blocVote">
+<label for="ch">Choix (un par ligne, de 2 à 4)</label>
+<textarea id="ch" rows="4" maxlength="300">Oui
+Non</textarea>
+</div>
+<div id="blocPhoto" style="display:none">
+<label for="im">Adresse de la photo</label><input id="im" maxlength="300" placeholder="Ex. : images/photo-du-jour.jpg">
+<label for="lg">Légende (facultatif)</label><input id="lg" maxlength="200">
+</div>
+<label for="vi">Village</label><input id="vi" value="danyi-todome-darave" maxlength="60">
+<button type="button" id="btnAjout">Publier</button>
+</div>
+<div id="liste"></div>
+<p><button type="button" id="btnSortie">Se déconnecter</button></p>
+</div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyAQDquVqKsi0ZlE5_ZpDd_OOj36JxqlMLk",
+  authDomain: "danyi-todome-darave.firebaseapp.com",
+  projectId: "danyi-todome-darave",
+  storageBucket: "danyi-todome-darave.firebasestorage.app",
+  messagingSenderId: "67769445358",
+  appId: "1:67769445358:web:634e48fc3af89dd56abcff"
+});
+var auth=firebase.auth(),db=firebase.firestore(),DATA=[];
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function erreur(t){var e=$("erreur");e.textContent=t||"";e.style.display=t?"block":"none"}
+var NOMS={question:"Question du jour",sondage:"Sondage",photo:"Photo du jour"};
+function basculeType(){var p=$("ty").value==="photo";$("blocVote").style.display=p?"none":"block";$("blocPhoto").style.display=p?"block":"none"}
+$("ty").addEventListener("change",basculeType);
+function charger(){
+  erreur("");
+  db.collection("live_interactions").get().then(function(s){
+    DATA=[];s.forEach(function(d){var x=d.data();x._id=d.id;DATA.push(x)});
+    DATA.sort(function(a,b){return (b.date&&b.date.seconds||0)-(a.date&&a.date.seconds||0)});
+    afficher();
+    DATA.forEach(function(x){
+      if(x.type==="photo")return;
+      db.collection("live_votes").where("interactionId","==",x._id).get().then(function(v){
+        var n=[];for(var i=0;i<(x.choix||[]).length;i++)n.push(0);
+        v.forEach(function(d){var c=d.data().choix;if(c>=0&&c<n.length)n[c]++});
+        var e=document.getElementById("v_"+x._id);
+        if(e)e.textContent=(x.choix||[]).map(function(ch,i){return ch+" : "+n[i]}).join(" · ")+" ("+v.size+" vote(s))";
+      });
+    });
+  }).catch(function(){erreur("Lecture impossible. Vérifiez que vous êtes connecté avec le compte administrateur.")});
+}
+function afficher(){
+  var h="";
+  DATA.forEach(function(x){
+    var d=x.date&&x.date.seconds?new Date(x.date.seconds*1000).toLocaleDateString("fr-FR"):"";
+    h+='<div class="fiche"><h3>'+esc(x.titre)+'</h3><p>'+esc(NOMS[x.type]||x.type)+' · '+esc(d)+' · '+esc(x.villageId)+' · '+(x.statut==="publie"?'<strong>Publié</strong>':'Masqué')+'</p>'
+      +(x.type==="photo"?'<p>Photo : '+esc(x.imageUrl)+'</p>'+(x.legende?'<p>'+esc(x.legende)+'</p>':''):'<p id="v_'+esc(x._id)+'">Chargement des votes…</p>')
+      +'<div class="bts"><button class="v" data-a="bascule" data-id="'+esc(x._id)+'">'+(x.statut==="publie"?"Masquer":"Publier")+'</button>'
+      +'<button class="s" data-a="suppr" data-id="'+esc(x._id)+'">Supprimer</button></div></div>';
+  });
+  $("liste").innerHTML=h||"<p>Rien de publié pour l’instant.</p>";
+}
+$("btnAjout").addEventListener("click",function(){
+  erreur("");
+  var ty=$("ty").value,ti=$("ti").value.trim(),vi=$("vi").value.trim()||"danyi-todome-darave";
+  if(ti.length<3)return erreur("Écrivez le titre ou la question.");
+  var doc={type:ty,titre:ti,statut:"publie",villageId:vi,date:firebase.firestore.FieldValue.serverTimestamp()};
+  if(ty==="photo"){
+    var im=$("im").value.trim();if(im.length<3)return erreur("Écrivez l’adresse de la photo.");
+    doc.imageUrl=im;doc.legende=$("lg").value.trim();
+  }else{
+    var ch=$("ch").value.split("\n").map(function(s){return s.trim()}).filter(function(s){return s});
+    if(ch.length<2||ch.length>4)return erreur("Écrivez de 2 à 4 choix, un par ligne.");
+    doc.choix=ch;
+  }
+  db.collection("live_interactions").add(doc).then(function(){$("ti").value="";$("im").value="";$("lg").value="";charger()}).catch(function(){erreur("Publication impossible.")});
+});
+$("liste").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-a]");if(!b)return;
+  var id=b.getAttribute("data-id"),a=b.getAttribute("data-a");
+  var ref=db.collection("live_interactions").doc(id);
+  if(a==="suppr"){
+    if(!confirm("Supprimer définitivement cette publication et ses votes ?"))return;
+    db.collection("live_votes").where("interactionId","==",id).get().then(function(v){
+      var ps=[];v.forEach(function(d){ps.push(d.ref.delete())});
+      return Promise.all(ps);
+    }).then(function(){return ref.delete()}).then(charger).catch(function(){erreur("Suppression impossible.")});
+  }else{
+    var x=DATA.filter(function(v){return v._id===id})[0];
+    ref.update({statut:x&&x.statut==="publie"?"masque":"publie"}).then(charger).catch(function(){erreur("Action impossible.")});
+  }
+});
+auth.onAuthStateChanged(function(u){
+  $("connexion").style.display=u?"none":"block";
+  $("espace").style.display=u?"block":"none";
+  if(u)charger();
+});
+$("btnConnexion").addEventListener("click",function(){
+  erreur("");
+  auth.signInWithEmailAndPassword($("email").value.trim(),$("mdp").value).catch(function(){erreur("Connexion impossible. Vérifiez l’e-mail et le mot de passe.")});
+});
+$("btnSortie").addEventListener("click",function(){auth.signOut()});
+</script>
+</body>
+</html>
