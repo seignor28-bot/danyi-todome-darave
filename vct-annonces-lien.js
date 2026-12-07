@@ -9,6 +9,7 @@
       '<div style="color:#c9a227;font-weight:bold;font-size:1.1rem;margin-bottom:6px">Publicités, avis et communiqués</div>' +
       '<div style="color:#fff;font-size:.95rem;margin-bottom:12px">Faites connaître votre activité ou publiez votre avis.</div>' +
       '<a href="vct-annonces.html" style="display:inline-block;background:#c9a227;color:#143d26;font-weight:bold;text-decoration:none;padding:12px 20px;border-radius:8px">Voir les espaces et tarifs</a>' +
+      '<div style=\"margin-top:12px\"><a href=\"vct-petites-annonces.html\" style=\"display:inline-block;background:#fff;color:#143d26;font-weight:bold;text-decoration:none;padding:12px 20px;border-radius:8px\">Petites annonces et opportunités</a></div>' +
       '</div>';
     var pied = document.querySelector("footer");
     if (pied && pied.parentNode) {
