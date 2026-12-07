@@ -29,6 +29,7 @@ textarea{min-height:80px}
 button.secondaire{background:#fff;color:var(--vf);border:2px solid var(--v);border-radius:6px;padding:12px 14px;font-size:16px;font-weight:700;margin-top:12px;font-family:inherit;width:100%}
 button.principal{width:100%;background:var(--v);color:#fff;border:2px solid var(--v);border-radius:6px;padding:15px;font-size:17px;font-weight:700;margin:6px 0 10px;font-family:inherit}
 button.principal:disabled{opacity:.6}
+.photo-apercu{display:none;max-width:180px;width:100%;height:auto;border:3px solid var(--or);border-radius:6px;margin:10px 0 0}
 .res{display:none;background:var(--vf);color:#fff;padding:18px 20px;margin:0 0 18px}
 .res strong{color:#f1e3ae}
 .res .code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px;color:#f1e3ae;margin:6px 0}
@@ -83,6 +84,15 @@ footer{max-width:40em;margin:0 auto;padding:14px 20px 30px;font-size:14px;color:
     </fieldset>
 
     <fieldset>
+      <legend>Sa photo (facultatif)</legend>
+      <label for="photo">Ajouter une photo de la personne</label>
+      <input id="photo" type="file" accept="image/*">
+      <p class="aide">La photo est réduite automatiquement. Une seule photo par personne. Pour une personne vivante, son accord est nécessaire. Rien n’est publié avant validation.</p>
+      <img class="photo-apercu" id="photoApercu" alt="Aperçu de la photo choisie">
+      <button class="secondaire" type="button" id="photoRetirer" style="display:none">Retirer la photo</button>
+    </fieldset>
+
+    <fieldset>
       <legend>Ses parents</legend>
       <label for="pere">Nom complet du père</label>
       <input id="pere" maxlength="100" autocomplete="off">
@@ -129,6 +139,7 @@ footer{max-width:40em;margin:0 auto;padding:14px 20px 30px;font-size:14px;color:
     <p><strong>Merci ! Votre proposition est en attente de validation.</strong></p>
     <p class="code" id="code"></p>
     <p id="resNom"></p>
+    <p id="resPhoto"></p>
     <button type="button" id="autre">Ajouter une autre personne de la famille</button>
   </div>
 </main>
@@ -151,6 +162,8 @@ var db = firebase.firestore();
 var QUARTIERS = ["N'KOUVI","AKPA","KOSSIFI","NYABI","DAKOUKOSSI","AKLOBOE","NOUATO"];
 var PUB = [];
 var pereCode = "", mereCode = "";
+var photoData = "";
+var PHOTO_MAX = 60000;
 
 function $(id){ return document.getElementById(id); }
 function val(id){ return $(id).value.trim(); }
@@ -270,6 +283,76 @@ function lireUnions(){
   return us;
 }
 
+/* ---------- Photo : réduction sur le téléphone ---------- */
+function effacerPhoto(){
+  photoData = "";
+  $("photo").value = "";
+  $("photoApercu").style.display = "none";
+  $("photoApercu").removeAttribute("src");
+  $("photoRetirer").style.display = "none";
+}
+
+function reduirePhoto(img){
+  var tailles = [480, 380, 300, 240];
+  var qualites = [0.7, 0.55, 0.4];
+  var out = "";
+  for (var i = 0; i < tailles.length; i++){
+    var k = Math.min(1, tailles[i] / Math.max(img.width, img.height));
+    var w = Math.max(1, Math.round(img.width * k));
+    var h = Math.max(1, Math.round(img.height * k));
+    var c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    c.getContext("2d").drawImage(img, 0, 0, w, h);
+    for (var j = 0; j < qualites.length; j++){
+      out = c.toDataURL("image/jpeg", qualites[j]);
+      if (out.length <= PHOTO_MAX) return out;
+    }
+  }
+  return "";
+}
+
+function choisirPhoto(){
+  var f = $("photo").files && $("photo").files[0];
+  if (!f) { effacerPhoto(); return; }
+  if (!/^image\//.test(f.type)){
+    effacerPhoto();
+    erreur("Ce fichier n’est pas une image. Choisissez une photo.");
+    return;
+  }
+  var r = new FileReader();
+  r.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      var d = reduirePhoto(img);
+      if (!d){
+        effacerPhoto();
+        erreur("Cette photo est trop lourde. Choisissez une autre photo.");
+        return;
+      }
+      photoData = d;
+      $("photoApercu").src = d;
+      $("photoApercu").style.display = "block";
+      $("photoRetirer").style.display = "block";
+    };
+    img.onerror = function(){
+      effacerPhoto();
+      erreur("Cette photo n’a pas pu être lue. Choisissez une autre photo.");
+    };
+    img.src = r.result;
+  };
+  r.onerror = function(){ effacerPhoto(); erreur("Cette photo n’a pas pu être lue."); };
+  r.readAsDataURL(f);
+}
+
+function afficherMerci(d, texte){
+  $("formulaire").style.display = "none";
+  $("code").textContent = d.code;
+  $("resNom").textContent = d.prenoms + " " + d.nom.toUpperCase();
+  $("resPhoto").textContent = texte || "";
+  $("res").style.display = "block";
+  window.scrollTo(0, 0);
+}
+
 function envoyer(){
   if ($("site").value) return;
   $("erreur").style.display = "none";
@@ -320,7 +403,8 @@ function envoyer(){
     conjoint: unions.length ? unions[0].nom : "",
     unions: unions,
     remarques: val("remarques"),
-    incertain: $("incertain").checked
+    incertain: $("incertain").checked,
+    aPhoto: !!photoData
   };
 
   var b = $("envoi");
@@ -328,11 +412,21 @@ function envoyer(){
   b.textContent = "Envoi en cours...";
 
   db.collection("memoire_propositions").doc(code).set(d).then(function(){
-    $("formulaire").style.display = "none";
-    $("code").textContent = code;
-    $("resNom").textContent = d.prenoms + " " + d.nom.toUpperCase();
-    $("res").style.display = "block";
-    window.scrollTo(0, 0);
+    if (!photoData){
+      afficherMerci(d, "");
+      return;
+    }
+    return db.collection("memoire_photos").doc(code).set({
+      code: code,
+      villageId: villageCourant(),
+      photo: photoData,
+      publie: false,
+      date: firebase.firestore.FieldValue.serverTimestamp()
+    }).then(function(){
+      afficherMerci(d, "La photo a bien été envoyée avec la proposition.");
+    }).catch(function(){
+      afficherMerci(d, "La proposition est envoyée, mais la photo n’a pas pu être envoyée. Vous pourrez la transmettre à l’équipe VCT par WhatsApp.");
+    });
   }).catch(function(){
     b.disabled = false;
     b.textContent = "Envoyer";
@@ -349,6 +443,7 @@ function autrePersonne(){
   $("unions").innerHTML = "";
   $("incertain").checked = false;
   $("ok").checked = false;
+  effacerPhoto();
   var b = $("envoi");
   b.disabled = false;
   b.textContent = "Envoyer";
@@ -361,6 +456,8 @@ $("envoi").addEventListener("click", envoyer);
 $("autre").addEventListener("click", autrePersonne);
 $("addUnion").addEventListener("click", ajouterUnion);
 $("sexe").addEventListener("change", majRangs);
+$("photo").addEventListener("change", choisirPhoto);
+$("photoRetirer").addEventListener("click", effacerPhoto);
 </script>
 <script src="protect.js" defer></script>
 </body>
