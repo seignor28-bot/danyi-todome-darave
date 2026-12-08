@@ -1,5 +1,7 @@
 /* VILLAGE CONNECT TOGO – rend le site installable (icône d'écran d'accueil avec le logo).
-   Ne supprime ni ne modifie aucune fonction existante. */
+   Ne supprime ni ne modifie aucune fonction existante.
+   Mise à jour automatique : le site cherche une nouvelle version à l'ouverture et au retour sur l'application,
+   puis se recharge seul (sauf si un champ de saisie est en cours d'utilisation). */
 (function(){
   try{
     var h=document.head;
@@ -7,7 +9,41 @@
     if(!document.querySelector('link[rel="manifest"]'))add('link',{rel:'manifest',href:'manifest.json'});
     if(!document.querySelector('link[rel="apple-touch-icon"]'))add('link',{rel:'apple-touch-icon',href:'vct-icon-192.png'});
     if(!document.querySelector('meta[name="theme-color"]'))add('meta',{name:'theme-color',content:'#073F3A'});
-    if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+
+    function champActif(){
+      var a=document.activeElement;
+      return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+    }
+    function recharger(){
+      if(champActif())return;
+      try{
+        var t=+sessionStorage.getItem('vct-maj')||0;
+        if(Date.now()-t<30000)return;
+        sessionStorage.setItem('vct-maj',String(Date.now()));
+      }catch(x){}
+      location.reload();
+    }
+
+    if('serviceWorker' in navigator){
+      var avait=!!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener('controllerchange',function(){
+        if(avait)recharger();
+        avait=true;
+      });
+      window.addEventListener('load',function(){
+        navigator.serviceWorker.register('sw.js').then(function(reg){
+          function verifier(){try{reg.update()}catch(x){}}
+          verifier();
+          var cache=Date.now();
+          document.addEventListener('visibilitychange',function(){
+            if(document.hidden){cache=Date.now();return}
+            verifier();
+            if(Date.now()-cache>1800000)recharger();
+          });
+        }).catch(function(){});
+      });
+    }
+
     var ev=null;
     window.addEventListener('beforeinstallprompt',function(e){
       e.preventDefault();ev=e;
