@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Propositions de nouvelles – VCT</title>
+<style>
+:root{--vf:#14452f;--v:#1f6b3a;--or:#c9a227;--fond:#f3f7f3;--t:#1b2a21;--doux:#4d5e54;--rouge:#8a2b2b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--t);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.5;padding-bottom:env(safe-area-inset-bottom,0px)}
+header{background:var(--vf);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 18px}
+header a{color:#e9d9a0;text-decoration:none;font-size:15px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:25px;line-height:1.2;margin:8px 0 4px}
+header p{margin:0;color:#e4efe7;font-size:15px}
+main{max-width:42em;margin:0 auto;padding:18px 16px 30px}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input,select{width:100%;padding:11px;border:1px solid #b9c9bd;border-radius:6px;font-size:16px;font-family:inherit;color:var(--t);background:#fff}
+button,a.bt{display:inline-block;font-family:inherit;font-size:15px;font-weight:700;border-radius:6px;padding:11px 14px;border:2px solid var(--v);background:var(--v);color:#fff;margin:8px 6px 0 0;text-decoration:none}
+button.clair,a.bt{background:#fff;color:var(--vf)}
+button.danger{background:#fff;color:var(--rouge);border-color:var(--rouge)}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.boite{background:#fff;border-left:5px solid var(--or);padding:14px 16px;margin:0 0 16px}
+.erreur{display:none;border-left:5px solid var(--rouge);background:#fff;color:#7a1f1f;padding:10px 14px;margin:0 0 14px}
+.ok{display:none;border-left:5px solid var(--v);background:#fff;color:var(--vf);padding:10px 14px;margin:0 0 14px}
+.carte{background:#fff;border-left:5px solid var(--v);padding:12px 16px;margin:0 0 12px}
+.carte h3{font-family:Georgia,"Times New Roman",serif;font-size:18px;margin:0 0 2px;color:var(--vf)}
+.meta{font-size:14px;color:var(--doux);margin:0 0 6px}
+.texte{white-space:pre-wrap}
+#espace{display:none}
+</style>
+</head>
+<body>
+<header>
+  <a href="vct-live-admin.html">← Publier une actualité</a>
+  <h1>Propositions de nouvelles</h1>
+  <p>Espace réservé au fondateur</p>
+</header>
+<main>
+  <p class="erreur" id="erreur" role="alert"></p>
+  <p class="ok" id="ok" role="status"></p>
+  <div id="connexion" class="boite">
+    <label for="email">Adresse e-mail</label>
+    <input id="email" type="email" autocomplete="username">
+    <label for="mdp">Mot de passe</label>
+    <input id="mdp" type="password" autocomplete="current-password">
+    <button type="button" id="btnConnexion">Se connecter</button>
+  </div>
+  <div id="espace">
+    <label for="filtre">Afficher</label>
+    <select id="filtre">
+      <option value="en_attente">En attente</option>
+      <option value="publie">Publiées</option>
+      <option value="refuse">Refusées</option>
+    </select>
+    <div id="liste" style="margin-top:14px"></div>
+    <button type="button" class="clair" id="btnActualiser">Actualiser</button>
+    <button type="button" class="clair" id="btnSortie">Se déconnecter</button>
+  </div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyAQDquVqKsi0ZlE5_ZpDd_OOj36JxqlMLk",
+  authDomain: "danyi-todome-darave.firebaseapp.com",
+  projectId: "danyi-todome-darave",
+  storageBucket: "danyi-todome-darave.firebasestorage.app",
+  messagingSenderId: "67769445358",
+  appId: "1:67769445358:web:634e48fc3af89dd56abcff"
+});
+var db = firebase.firestore();
+var auth = firebase.auth();
+function $(id){ return document.getElementById(id); }
+function val(id){ return $(id).value.trim(); }
+function el(tag, cls, txt){
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (txt !== undefined) e.textContent = txt;
+  return e;
+}
+var m = /[?&]village=([a-z0-9-]+)/.exec(location.search);
+var VILLAGE = m ? m[1] : "danyi-todome-darave";
+function msg(t){
+  $("ok").style.display = "none";
+  var e = $("erreur");
+  if (!t){ e.style.display = "none"; return; }
+  e.textContent = t; e.style.display = "block"; window.scrollTo(0, 0);
+}
+function ok(t){
+  $("erreur").style.display = "none";
+  var e = $("ok"); e.textContent = t; e.style.display = "block";
+}
+function nouvelId(){
+  var inv = String(9999999999999 - Date.now());
+  while (inv.length < 13) inv = "0" + inv;
+  return inv + "-" + Math.random().toString(36).slice(2, 6);
+}
+auth.onAuthStateChanged(function(u){
+  $("connexion").style.display = u ? "none" : "block";
+  $("espace").style.display = u ? "block" : "none";
+  if (u) charger();
+});
+$("btnConnexion").addEventListener("click", function(){
+  msg("");
+  auth.signInWithEmailAndPassword(val("email"), $("mdp").value).catch(function(){
+    msg("Connexion impossible. Vérifiez l’adresse e-mail et le mot de passe.");
+  });
+});
+$("btnSortie").addEventListener("click", function(){ auth.signOut(); });
+$("btnActualiser").addEventListener("click", charger);
+$("filtre").addEventListener("change", charger);
+
+function bouton(txt, cls, fn){
+  var b = el("button", cls, txt);
+  b.type = "button";
+  b.addEventListener("click", fn);
+  return b;
+}
+function charger(){
+  var l = $("liste");
+  l.textContent = "Chargement...";
+  db.collection("live_propositions")
+    .where("villageId", "==", VILLAGE)
+    .where("statut", "==", $("filtre").value)
+    .limit(50).get().then(function(snap){
+      var L = [];
+      snap.forEach(function(d){ var p = d.data(); p.id = d.id; L.push(p); });
+      L.sort(function(a, b){
+        var x = a.dateCreation && a.dateCreation.toMillis ? a.dateCreation.toMillis() : 0;
+        var y = b.dateCreation && b.dateCreation.toMillis ? b.dateCreation.toMillis() : 0;
+        return y - x;
+      });
+      l.textContent = "";
+      if (!L.length){ l.appendChild(el("p", "", "Aucune proposition ici.")); return; }
+      L.forEach(function(p){ l.appendChild(carte(p)); });
+    }).catch(function(){
+      l.textContent = "";
+      msg("Lecture impossible : accès refusé ou connexion perdue.");
+    });
+}
+function carte(p){
+  var c = el("article", "carte");
+  c.appendChild(el("h3", "", p.titre || "(sans titre)"));
+  var d = p.dateCreation && p.dateCreation.toDate ? p.dateCreation.toDate() : null;
+  c.appendChild(el("p", "meta", "Par " + (p.nom || "?") + " · " + p.id + (d ? " · " + d.toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" }) : "")));
+  if (p.resume) c.appendChild(el("p", "", p.resume));
+  if (p.texte) c.appendChild(el("p", "texte", p.texte));
+  var wa = el("a", "bt", "WhatsApp");
+  wa.href = "https://wa.me/" + encodeURIComponent(p.whatsapp || "") + "?text=" + encodeURIComponent("Bonjour, au sujet de votre proposition « " + (p.titre || "") + " » sur VCT (" + p.id + ").");
+  wa.target = "_blank"; wa.rel = "noopener";
+  c.appendChild(wa);
+  if (p.statut === "en_attente"){
+    c.appendChild(bouton("Publier", "", function(){ publier(p); }));
+    c.appendChild(bouton("Refuser", "clair", function(){ changer(p, "refuse"); }));
+  }
+  c.appendChild(bouton("Supprimer", "danger", function(){ supprimer(p); }));
+  return c;
+}
+function publier(p){
+  if (!window.confirm("Publier « " + (p.titre || "") + " » dans les actualités ?")) return;
+  msg("");
+  var batch = db.batch();
+  batch.set(db.collection("live_posts").doc(nouvelId()), {
+    villageId: p.villageId || VILLAGE,
+    rubrique: "actualites",
+    titre: p.titre || "",
+    resume: p.resume || "",
+    texte: p.texte || "",
+    imageUrl: "",
+    datePublication: firebase.firestore.Timestamp.fromDate(new Date()),
+    statut: "publie",
+    aLaUne: false,
+    sponsorise: false,
+    auteur: "VCT",
+    dateCreation: firebase.firestore.FieldValue.serverTimestamp()
+  });
+  batch.update(db.collection("live_propositions").doc(p.id), { statut: "publie" });
+  batch.commit().then(function(){
+    charger();
+    ok("Publiée. Vous pouvez la mettre à la une dans « Publier une actualité ».");
+  }).catch(function(){ msg("Publication impossible. Réessayez."); });
+}
+function changer(p, statut){
+  msg("");
+  db.collection("live_propositions").doc(p.id).update({ statut: statut }).then(charger).catch(function(){
+    msg("Modification impossible. Réessayez.");
+  });
+}
+function supprimer(p){
+  if (!window.confirm("Supprimer définitivement cette proposition ?")) return;
+  msg("");
+  db.collection("live_propositions").doc(p.id).delete().then(charger).catch(function(){
+    msg("Suppression impossible. Réessayez.");
+  });
+}
+</script>
+</body>
+</html>

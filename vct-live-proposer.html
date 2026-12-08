@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Proposer une nouvelle – VCT</title>
+<style>
+:root{--vf:#14452f;--v:#1f6b3a;--or:#c9a227;--fond:#f3f7f3;--t:#1b2a21;--doux:#4d5e54;--rouge:#8a2b2b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--t);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.5;padding-bottom:env(safe-area-inset-bottom,0px)}
+header{background:var(--vf);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 18px}
+header a{color:#e9d9a0;text-decoration:none;font-size:15px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:25px;line-height:1.2;margin:8px 0 4px}
+header p{margin:0;color:#e4efe7;font-size:15px}
+main{max-width:42em;margin:0 auto;padding:18px 16px 30px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input,textarea{width:100%;padding:11px;border:1px solid #b9c9bd;border-radius:6px;font-size:16px;font-family:inherit;color:var(--t);background:#fff}
+textarea{min-height:110px}
+.case{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:14px}
+.case input{width:22px;height:22px;flex:0 0 22px;margin:2px 0 0}
+button{font-family:inherit;font-size:16px;font-weight:700;border-radius:6px;padding:12px 18px;border:2px solid var(--v);background:var(--v);color:#fff;margin-top:16px}
+input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.boite{background:#fff;border-left:5px solid var(--or);padding:14px 16px;margin:0 0 16px}
+.erreur{display:none;border-left:5px solid var(--rouge);background:#fff;color:#7a1f1f;padding:10px 14px;margin:0 0 14px}
+.ok{display:none;border-left:5px solid var(--v);background:#fff;color:var(--vf);padding:14px 16px;margin:0 0 14px}
+.aide{font-size:13px;color:var(--doux);margin:4px 0 0}
+</style>
+</head>
+<body>
+<header>
+  <a href="vct-live.html">← VCT Actualités</a>
+  <h1>Proposer une nouvelle</h1>
+  <p>Votre village a une information à partager ? Envoyez-la ici.</p>
+</header>
+<main>
+  <p class="erreur" id="erreur" role="alert"></p>
+  <p class="ok" id="ok" role="status"></p>
+  <div class="boite" id="formulaire">
+    <p class="aide" style="margin-top:0">Votre proposition sera lue par l’équipe VCT avant d’être publiée.</p>
+    <label for="nom">Votre nom</label>
+    <input id="nom" maxlength="80" autocomplete="name">
+    <label for="whatsapp">Votre numéro WhatsApp</label>
+    <input id="whatsapp" type="tel" maxlength="20" inputmode="tel" placeholder="22890000000">
+    <label for="titre">Titre de la nouvelle</label>
+    <input id="titre" maxlength="120">
+    <label for="resume">Résumé (une ou deux phrases)</label>
+    <textarea id="resume" maxlength="300" style="min-height:70px"></textarea>
+    <label for="texte">Détails (facultatif)</label>
+    <textarea id="texte" maxlength="3000"></textarea>
+    <p class="aide">Pour ajouter une photo, envoyez-la sur WhatsApp au numéro de VCT après l’envoi de ce formulaire, avec votre code.</p>
+    <label class="case"><input type="checkbox" id="consent"><span>Je confirme que cette information est vraie, que je suis autorisé à la partager, et j’accepte qu’elle soit publiée par VCT après vérification.</span></label>
+    <button type="button" id="btn">Envoyer</button>
+  </div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyAQDquVqKsi0ZlE5_ZpDd_OOj36JxqlMLk",
+  authDomain: "danyi-todome-darave.firebaseapp.com",
+  projectId: "danyi-todome-darave",
+  storageBucket: "danyi-todome-darave.firebasestorage.app",
+  messagingSenderId: "67769445358",
+  appId: "1:67769445358:web:634e48fc3af89dd56abcff"
+});
+var db = firebase.firestore();
+function $(id){ return document.getElementById(id); }
+function val(id){ return $(id).value.trim(); }
+var m = /[?&]village=([a-z0-9-]+)/.exec(location.search);
+var VILLAGE = m ? m[1] : "danyi-todome-darave";
+function msg(t){
+  $("ok").style.display = "none";
+  var e = $("erreur");
+  if (!t){ e.style.display = "none"; return; }
+  e.textContent = t; e.style.display = "block"; window.scrollTo(0, 0);
+}
+function nouveauCode(){
+  var s = Math.random().toString(36).slice(2, 7);
+  while (s.length < 5) s += "x";
+  return "PRO-" + new Date().getFullYear() + "-" + s;
+}
+$("btn").addEventListener("click", function(){
+  msg("");
+  if (!val("nom")){ msg("Écrivez votre nom."); return; }
+  var wa = val("whatsapp").replace(/[^0-9]/g, "");
+  if (wa.length < 8){ msg("Écrivez un numéro WhatsApp valide."); return; }
+  if (!val("titre")){ msg("Le titre est obligatoire."); return; }
+  if (!val("resume") && !val("texte")){ msg("Ajoutez un résumé ou des détails."); return; }
+  if (!$("consent").checked){ msg("Cochez la case de confirmation."); return; }
+  var code = nouveauCode();
+  $("btn").disabled = true;
+  db.collection("live_propositions").doc(code).set({
+    code: code,
+    villageId: VILLAGE,
+    nom: val("nom"),
+    whatsapp: wa,
+    titre: val("titre"),
+    resume: val("resume"),
+    texte: val("texte"),
+    consentement: true,
+    statut: "en_attente",
+    dateCreation: firebase.firestore.FieldValue.serverTimestamp()
+  }).then(function(){
+    $("formulaire").style.display = "none";
+    var o = $("ok");
+    o.textContent = "Merci ! Votre nouvelle est bien reçue. Votre code : " + code + ". Elle sera publiée après vérification.";
+    o.style.display = "block";
+    window.scrollTo(0, 0);
+  }).catch(function(){
+    $("btn").disabled = false;
+    msg("Envoi impossible. Vérifiez votre connexion et réessayez.");
+  });
+});
+</script>
+</body>
+</html>
