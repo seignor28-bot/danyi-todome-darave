@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Les familles – VCT Mémoire de nos ancêtres</title>
-<meta name="description" content="Les familles et les ancêtres de Danyi Todomé Daravé, publiés avec l’accord des familles.">
+<meta name="description" content="Les familles et les ancêtres de Danyi Todomé Daravé. Les identités sont protégées et accessibles sur demande validée.">
 <style>
 :root{--vf:#14452f;--v:#1f6b3a;--or:#c9a227;--fond:#f3f7f3;--t:#1b2a21;--doux:#4d5e54}
 *{box-sizing:border-box}
@@ -15,9 +15,11 @@ h1{font-family:Georgia,"Times New Roman",serif;font-size:27px;line-height:1.2;ma
 header p{margin:0;color:#e4efe7}
 main{max-width:42em;margin:0 auto;padding:18px 16px}
 label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
-input,select{width:100%;padding:12px;border:1px solid #b9c9bd;border-radius:8px;font-size:16px;font-family:inherit;background:#fff;color:var(--t)}
-input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #b9c9bd;border-radius:8px;font-size:16px;font-family:inherit;background:#fff;color:var(--t)}
+textarea{min-height:70px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 #compte{font-weight:600;margin:14px 0 0}
+.avis-prive{background:#fff;border-left:5px solid var(--or);padding:12px 14px;margin:0 0 14px;font-size:15px}
 .famille{margin:18px 0 0}
 .famille h2{font-family:Georgia,"Times New Roman",serif;font-size:22px;color:var(--vf);margin:0 0 2px}
 .quartier{font-size:14px;color:var(--doux);margin:0 0 8px}
@@ -25,12 +27,18 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 .personne h3{font-size:18px;margin:0 0 2px}
 .dates{color:var(--doux);margin:0 0 4px;font-size:15px}
 .ligne{margin:2px 0;font-size:15px}
-.tag{display:inline-block;font-size:13px;background:#f5ecc7;border-left:4px solid var(--or);padding:2px 8px;margin:6px 0 0}
 .vide{background:#fff;border-left:5px solid var(--or);padding:14px 16px;margin:16px 0}
 .bouton{display:inline-block;background:var(--v);color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:600;font-size:16px;border:0;cursor:pointer;font-family:inherit}
-.bouton-arbre{background:#fff;color:var(--vf);border:2px solid var(--v);padding:9px 14px;font-size:15px;margin-top:10px}
+.bouton-arbre{background:#fff;color:var(--vf);border:2px solid var(--v);padding:9px 14px;font-size:15px;margin:10px 8px 0 0}
 .erreur{border-left:5px solid #b3261e;background:#fff;color:#8a2b2b;padding:14px 16px;margin:16px 0}
-.arbre{margin-top:12px;border-top:1px dashed #b9c9bd;padding-top:12px}
+.zone{margin-top:12px;border-top:1px dashed #b9c9bd;padding-top:12px}
+.identite{background:#f5ecc7;border-left:4px solid var(--or);padding:10px 12px;margin:8px 0}
+.identite h4{margin:0 0 4px;font-family:Georgia,"Times New Roman",serif;font-size:18px;color:var(--vf)}
+.case{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-weight:400;font-size:15px}
+.case input{width:22px;height:22px;flex:0 0 22px;margin:2px 0 0}
+.hp{position:absolute;left:-9999px}
+.ok{background:var(--vf);color:#fff;padding:12px 14px;margin:8px 0}
+.ok .code2{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:18px;color:#f1e3ae}
 .arbre-defile{overflow-x:auto;max-width:100%;padding-bottom:8px}
 .arb-rang{display:flex;justify-content:center;gap:10px;min-width:max-content;margin:0 auto}
 .arb-lien{width:2px;height:18px;background:var(--or);margin:0 auto}
@@ -38,16 +46,15 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{ou
 .arb-moi{background:var(--vf);border-color:var(--or);color:#fff}
 .arb-moi .arb-role,.arb-moi .arb-dates{color:#e4efe7}
 .arb-role{font-size:13px;color:var(--doux);margin:0 0 2px}
-.arb-nom{font-weight:700;font-size:15px;line-height:1.3;word-wrap:break-word}
+.arb-nom{font-weight:700;font-size:14px;line-height:1.3;word-wrap:break-word}
 .arb-dates{font-size:13px;color:var(--doux)}
-.arb-photo{display:block;width:64px;height:64px;object-fit:cover;border-radius:50%;border:2px solid var(--or);margin:4px auto 6px}
-.arb-moi .arb-photo{width:84px;height:84px}
 .arb-vide{border-style:dashed;border-color:var(--or)}
 .arb-alerte{font-size:12px;color:#8a2b2b;margin-top:4px}
 .arb-note-lien{font-size:12px;color:var(--doux);margin-top:4px}
 .arb-moi .arb-alerte{color:#f5ecc7}
 .arb-note{font-size:13px;color:var(--doux);text-align:center;margin:0;padding:6px 0}
 .arb-titre{font-family:Georgia,"Times New Roman",serif;font-size:17px;font-weight:700;color:var(--vf);text-align:center;margin:16px 0 6px;border-top:1px dashed #b9c9bd;padding-top:12px}
+.arb-photo{display:block;width:84px;height:84px;object-fit:cover;border-radius:50%;border:2px solid var(--or);margin:4px 0 6px}
 footer{max-width:42em;margin:0 auto;padding:14px 20px 30px;font-size:14px;color:var(--doux)}
 footer a{color:var(--v)}
 </style>
@@ -56,13 +63,14 @@ footer a{color:var(--v)}
 <header>
   <a href="vct-memoire.html">← Retour à la page Mémoire</a>
   <h1>Les familles</h1>
-  <p>Publiées avec l’accord des familles.</p>
+  <p>Fiches publiées avec l’accord des familles.</p>
 </header>
 
 <main>
+  <p class="avis-prive">Les identités sont protégées. Cette page montre la famille, le quartier et la forme de l’arbre. Pour voir une identité, faites une demande : elle est examinée puis validée par VILLAGE CONNECT TOGO.</p>
   <label for="quartier">Quartier</label>
   <select id="quartier"><option value="">Tous les quartiers</option></select>
-  <label for="recherche">Chercher un nom ou une famille</label>
+  <label for="recherche">Chercher une famille ou un numéro de fiche</label>
   <input id="recherche" type="search" maxlength="60" autocomplete="off">
   <p id="compte"></p>
   <div id="liste">Chargement...</div>
@@ -74,6 +82,7 @@ footer a{color:var(--v)}
 </footer>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 firebase.initializeApp({
@@ -85,10 +94,18 @@ firebase.initializeApp({
   appId: "1:67769445358:web:634e48fc3af89dd56abcff"
 });
 var db = firebase.firestore();
+var auth = firebase.auth();
 var PERSONNES = [];
 var BYCODE = {};
-var PHOTOS = {};
 var SITUATIONS = { en_cours: "union en cours", terminee: "union terminée", veuvage: "union terminée par décès" };
+var ETATS = {
+  en_attente: "Votre demande est en cours d’examen.",
+  avis_famille: "Votre demande est en cours d’examen.",
+  approuvee: "Votre accès est approuvé, mais il n’est pas disponible pour le moment. Réessayez plus tard.",
+  refusee: "Votre demande n’a pas été acceptée.",
+  suspendue: "Votre accès est suspendu pour le moment.",
+  revoquee: "Votre accès a été retiré."
+};
 
 function $(id){ return document.getElementById(id); }
 function el(tag, cls, txt){
@@ -104,82 +121,171 @@ function villageCourant(){
 function norm(s){
   return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
 }
-function estOui(v){
-  var s = String(v).toLowerCase();
-  return v === true || s === "oui" || s === "true" || s === "vivant" || s === "vivante";
-}
-function nomComplet(p){
-  return ((p.prenoms || "") + " " + (p.nom || "")).trim();
-}
-function cles(p){
-  return [norm((p.prenoms || "") + " " + (p.nom || "")), norm((p.nom || "") + " " + (p.prenoms || ""))];
-}
-function dates(p){
-  var n = p.naissance ? String(p.naissance) : "?";
-  if (estOui(p.vivant)) return n + " – vivant(e)";
-  return n + " – " + (p.deces ? String(p.deces) : "?");
-}
+function qui(p){ return p.sexe === "F" ? "Femme" : (p.sexe === "M" ? "Homme" : "Personne"); }
 function ordinal(r){ return r === "1" ? "1re" : r + "e"; }
+function parCode(a, b){ return String(a.code || "").localeCompare(String(b.code || "")); }
 
-/* ---- Photos : lues seulement pour l'arbre, et seulement si elles sont publiées ---- */
-function chargerPhoto(code){
-  if (!PHOTOS[code]){
-    PHOTOS[code] = db.collection("memoire_photos").doc(code).get().then(function(s){
-      var d = s.exists ? s.data() : null;
-      var p = d && d.photo;
-      return (d && d.publie === true && typeof p === "string" && p.indexOf("data:image/jpeg;base64,") === 0) ? p : "";
-    }).catch(function(){ return ""; });
-  }
-  return PHOTOS[code];
-}
-function ajouterPhoto(b, p){
-  if (!p || p.aPhoto !== true || !p.code) return;
-  chargerPhoto(p.code).then(function(src){
-    if (!src) return;
-    var im = el("img", "arb-photo");
-    im.alt = "Photo de " + nomComplet(p);
-    im.src = src;
-    b.insertBefore(im, b.childNodes[1] || null);
+/* ---- Identité : demandée à l'administration, jamais lue sans accès approuvé ---- */
+function utilisateur(){
+  return new Promise(function(res, rej){
+    var off = auth.onAuthStateChanged(function(u){
+      off();
+      if (u) res(u);
+      else auth.signInAnonymously().then(function(c){ res(c.user); }).catch(rej);
+    });
   });
 }
-
-/* ---- Liens entre les fiches : par code, sinon par le nom écrit ---- */
-function trouver(nom, exclure, sexe){
-  var n = norm(nom);
-  if (!n) return null;
-  for (var i = 0; i < PERSONNES.length; i++){
-    var p = PERSONNES[i];
-    if (p === exclure) continue;
-    if (sexe && p.sexe && p.sexe !== sexe) continue;
-    if (cles(p).indexOf(n) > -1) return p;
-  }
-  return null;
+function alea(){
+  var s = "", c = "abcdefghjkmnpqrstuvwxyz23456789";
+  for (var i = 0; i < 5; i++) s += c.charAt(Math.floor(Math.random() * c.length));
+  return s;
 }
+function ligne(c, titre, texte){
+  if (!texte) return;
+  var p = el("p", "ligne");
+  p.appendChild(el("strong", "", titre + " : "));
+  p.appendChild(document.createTextNode(texte));
+  c.appendChild(p);
+}
+function afficherIdentite(zone, d){
+  zone.textContent = "";
+  var b = el("div", "identite");
+  b.appendChild(el("h4", "", ((d.prenoms || "") + " " + (d.nom || "")).trim() || "Sans nom"));
+  var dates = (d.naissance || "?") + (d.vivant === "oui" ? " – vivant(e)" : " – " + (d.deces || "?"));
+  b.appendChild(el("p", "ligne", dates));
+  ligne(b, "Père", d.pere);
+  ligne(b, "Mère", d.mere);
+  if (d.unions && d.unions.length){
+    d.unions.forEach(function(u, i){
+      ligne(b, (d.sexe === "M" ? "Épouse " : "Époux ") + (i + 1), u.nom);
+    });
+  } else {
+    ligne(b, "Conjoint(e)", d.conjoint);
+  }
+  ligne(b, "Remarques", d.remarques);
+  if (d.incertain) b.appendChild(el("p", "ligne", "Information incertaine"));
+  zone.appendChild(b);
+  if (d.aPhoto){
+    db.collection("memoire_photos").doc(d.code).get().then(function(s){
+      var p = s.exists ? s.data().photo : "";
+      if (typeof p === "string" && p.indexOf("data:image/jpeg;base64,") === 0){
+        var im = el("img", "arb-photo");
+        im.alt = "Photo";
+        im.src = p;
+        b.insertBefore(im, b.childNodes[1] || null);
+      }
+    }).catch(function(){});
+  }
+}
+function ouvrirIdentite(p, zone){
+  zone.textContent = "Chargement...";
+  utilisateur().then(function(u){
+    return db.collection("memoire_identites").doc(p.code).get().then(function(s){
+      if (s.exists) afficherIdentite(zone, s.data());
+      else zone.textContent = "Aucune identité n’est enregistrée pour cette fiche.";
+    }, function(){
+      return db.collection("memoire_acces_demandes").where("uid", "==", u.uid).where("fiche", "==", p.code).get().then(function(snap){
+        var dem = [];
+        snap.forEach(function(x){ dem.push(x.data()); });
+        dem.sort(function(a, b){ return (b.date && a.date) ? b.date.seconds - a.date.seconds : 0; });
+        zone.textContent = "";
+        if (dem.length){
+          var etat = ETATS[dem[0].statut] || "Votre demande est en cours d’examen.";
+          zone.appendChild(el("p", "avis-prive", etat + " Code de la demande : " + dem[0].code));
+        } else {
+          formulaireDemande(p, zone, u);
+        }
+      });
+    });
+  }).catch(function(){
+    zone.textContent = "";
+    zone.appendChild(el("p", "erreur", "Impossible pour le moment. Vérifiez votre connexion et réessayez."));
+  });
+}
+function formulaireDemande(p, zone, u){
+  zone.textContent = "";
+  zone.appendChild(el("p", "avis-prive", "L’identité de cette fiche est protégée. Votre demande sera examinée, puis validée ou refusée par VILLAGE CONNECT TOGO."));
+  var champs = [["nom","Votre nom",80,"input"],["whatsapp","Votre numéro WhatsApp",20,"input"],["lien","Votre lien avec cette famille",100,"input"],["motif","Pourquoi voulez-vous voir cette identité ?",300,"textarea"]];
+  var saisies = {};
+  champs.forEach(function(x){
+    zone.appendChild(el("label", "", x[1]));
+    var i = el(x[3]);
+    i.maxLength = x[2];
+    if (x[0] === "whatsapp"){ i.type = "tel"; i.setAttribute("inputmode", "tel"); }
+    saisies[x[0]] = i;
+    zone.appendChild(i);
+  });
+  var hp = el("input", "hp");
+  hp.tabIndex = -1;
+  hp.setAttribute("aria-hidden", "true");
+  hp.autocomplete = "off";
+  zone.appendChild(hp);
+  var lc = el("label", "case");
+  var cb = el("input");
+  cb.type = "checkbox";
+  lc.appendChild(cb);
+  lc.appendChild(el("span", "", "J’accepte que ma demande et mon numéro WhatsApp soient transmis à VILLAGE CONNECT TOGO pour examen. L’accès peut être refusé, suspendu ou retiré."));
+  zone.appendChild(lc);
+  var err = el("p", "erreur");
+  err.style.display = "none";
+  zone.appendChild(err);
+  var envoi = el("button", "bouton", "Envoyer ma demande");
+  envoi.type = "button";
+  envoi.onclick = function(){
+    err.style.display = "none";
+    if (hp.value) return;
+    var nom = saisies.nom.value.trim(), wa = saisies.whatsapp.value.trim();
+    var m = null;
+    if (nom.length < 2) m = "Écrivez votre nom.";
+    else if (wa.replace(/[^0-9]/g, "").length < 8) m = "Écrivez un numéro WhatsApp valide.";
+    else if (!saisies.lien.value.trim()) m = "Précisez votre lien avec cette famille.";
+    else if (saisies.motif.value.trim().length < 5) m = "Expliquez brièvement votre demande.";
+    else if (!cb.checked) m = "Cochez la case pour accepter.";
+    if (m){ err.textContent = m; err.style.display = "block"; return; }
+    var code = "ACC-" + new Date().getFullYear() + "-" + alea();
+    envoi.disabled = true;
+    envoi.textContent = "Envoi…";
+    db.collection("memoire_acces_demandes").doc(code).set({
+      code: code, fiche: p.code, villageId: p.villageId || villageCourant(), uid: u.uid,
+      nom: nom, whatsapp: wa, lien: saisies.lien.value.trim(), motif: saisies.motif.value.trim(),
+      consentement: true, statut: "en_attente",
+      date: firebase.firestore.FieldValue.serverTimestamp()
+    }).then(function(){
+      zone.textContent = "";
+      var ok = el("div", "ok");
+      ok.appendChild(el("strong", "", "Demande bien reçue."));
+      ok.appendChild(el("div", "code2", code));
+      ok.appendChild(el("p", "", "Elle sera examinée. Vous serez contacté sur WhatsApp."));
+      zone.appendChild(ok);
+    }).catch(function(){
+      envoi.disabled = false;
+      envoi.textContent = "Envoyer ma demande";
+      err.textContent = "L’envoi a échoué. Réessayez.";
+      err.style.display = "block";
+    });
+  };
+  zone.appendChild(envoi);
+}
+
+/* ---- Liens entre les fiches : uniquement par codes ---- */
 function preparer(){
   BYCODE = {};
   PERSONNES.forEach(function(p){ if (p.code) BYCODE[p.code] = p; });
   PERSONNES.forEach(function(q){
-    q._pere = (q.pereCode && BYCODE[q.pereCode]) || trouver(q.pere, q, "M");
-    q._mere = (q.mereCode && BYCODE[q.mereCode]) || trouver(q.mere, q, "F");
+    q._pere = (q.pereCode && BYCODE[q.pereCode]) || null;
+    q._mere = (q.mereCode && BYCODE[q.mereCode]) || null;
   });
 }
-function cleP(f, nom){ return f ? "c:" + f.code : (norm(nom) ? "t:" + norm(nom) : ""); }
-function parNaissance(a, b){
-  return String(a.naissance || "9999").localeCompare(String(b.naissance || "9999"));
-}
 function enfantsDe(p){
-  return PERSONNES.filter(function(q){ return q !== p && (q._pere === p || q._mere === p); }).sort(parNaissance);
+  return PERSONNES.filter(function(q){ return q !== p && (q._pere === p || q._mere === p); }).sort(parCode);
 }
 
-/* ---- Unions d'une personne (épouses ou époux) avec leurs enfants ---- */
 function unionsDe(p){
-  var opp = p.sexe === "M" ? "F" : (p.sexe === "F" ? "M" : "");
   var liste = [], idx = {};
-  function ajouter(autre, nom, statut, rang){
-    var k = autre ? "c:" + autre.code : (norm(nom) ? "t:" + norm(nom) : "");
-    if (!k) return null;
+  function ajouter(autre, statut, rang, cle){
+    var k = autre ? "c:" + autre.code : cle;
     if (!idx[k]){
-      idx[k] = { autre: autre, nom: nom || "", statut: "", rang: "", enfants: [] };
+      idx[k] = { autre: autre, statut: "", rang: "", enfants: [] };
       liste.push(idx[k]);
     }
     var u = idx[k];
@@ -187,27 +293,22 @@ function unionsDe(p){
     if (rang && !u.rang) u.rang = rang;
     return u;
   }
-  (p.unions || []).forEach(function(u){
-    var a = (u.code && BYCODE[u.code]) || trouver(u.nom, p, opp);
-    ajouter(a, u.nom, u.statut, u.rang);
+  (p.unions || []).forEach(function(u, i){
+    var a = u.code && BYCODE[u.code];
+    ajouter(a || null, u.statut, u.rang, "u:" + i);
   });
-  if (!(p.unions && p.unions.length) && p.conjoint){
-    ajouter(trouver(p.conjoint, p, opp), p.conjoint, "", "");
-  }
   PERSONNES.forEach(function(q){
     if (q === p) return;
     (q.unions || []).forEach(function(u){
-      var vise = (u.code && u.code === p.code) || (!u.code && cles(p).indexOf(norm(u.nom)) > -1);
-      if (vise) ajouter(q, "", u.statut, p.sexe === "F" ? u.rang : "");
+      if (u.code && u.code === p.code) ajouter(q, u.statut, p.sexe === "F" ? u.rang : "", "");
     });
   });
   var inconnu = null;
   enfantsDe(p).forEach(function(c){
     var autre = p.sexe === "M" ? c._mere : c._pere;
-    var nom = p.sexe === "M" ? c.mere : c.pere;
-    var u = (autre || norm(nom)) ? ajouter(autre, nom, "", "") : null;
+    var u = autre ? ajouter(autre, "", "", "") : null;
     if (!u){
-      if (!inconnu) inconnu = { autre: null, nom: "", statut: "", rang: "", enfants: [], inconnu: true };
+      if (!inconnu) inconnu = { autre: null, statut: "", rang: "", enfants: [], inconnu: true };
       u = inconnu;
     }
     u.enfants.push(c);
@@ -217,14 +318,12 @@ function unionsDe(p){
   return liste;
 }
 
-/* ---- Frères et sœurs : germains, consanguins, utérins ---- */
 function fratrie(p){
   var res = [];
-  var pk = cleP(p._pere, p.pere), mk = cleP(p._mere, p.mere);
   PERSONNES.forEach(function(q){
     if (q === p) return;
-    var mp = pk && pk === cleP(q._pere, q.pere);
-    var mm = mk && mk === cleP(q._mere, q.mere);
+    var mp = p.pereCode && p.pereCode === q.pereCode;
+    var mm = p.mereCode && p.mereCode === q.mereCode;
     if (mp && mm) res.push({ q: q, type: "germain" });
     else if (mp) res.push({ q: q, type: "consanguin" });
     else if (mm) res.push({ q: q, type: "uterin" });
@@ -237,43 +336,33 @@ function roleFratrie(q, type){
   var suffixe = type === "germain" ? (f ? "germaine" : "germain") : (type === "consanguin" ? (f ? "consanguine" : "consanguin") : (f ? "utérine" : "utérin"));
   return base + " " + suffixe;
 }
-
-/* ---- Coépouses : autres épouses du même mari ---- */
 function coepouses(p){
   var res = [], vus = {};
   if (p.sexe !== "F") return res;
   unionsDe(p).forEach(function(u){
     if (!u.autre || u.autre.sexe !== "M") return;
     unionsDe(u.autre).forEach(function(v){
-      if (v.inconnu || v.autre === p) return;
-      var k = v.autre ? "c:" + v.autre.code : "t:" + norm(v.nom);
-      if (vus[k]) return;
-      vus[k] = true;
-      res.push({ q: v.autre, nom: v.nom, mari: u.autre });
+      if (!v.autre || v.autre === p || vus[v.autre.code]) return;
+      vus[v.autre.code] = true;
+      res.push({ q: v.autre, mari: u.autre });
     });
   });
   return res;
 }
 
-/* ---- Dessin de l'arbre ---- */
+/* ---- Dessin de l'arbre : fiches désignées par leur numéro, sans noms ---- */
 function noteLien(l){
   return l === "incertain" ? "Lien incertain" : (l === "conteste" ? "Lien contesté" : "");
 }
-function boite(titre, p, nomTexte, cls, note){
+function boite(titre, p, sansFiche, cls, note){
   var b = el("div", "arb-boite" + (cls ? " " + cls : ""));
   b.appendChild(el("div", "arb-role", titre));
   if (p){
-    b.appendChild(el("div", "arb-nom", nomComplet(p)));
-    b.appendChild(el("div", "arb-dates", dates(p)));
-    if (estOui(p.incertain)) b.appendChild(el("div", "arb-alerte", "Information incertaine"));
-    ajouterPhoto(b, p);
-  } else if (nomTexte){
-    b.className += " arb-vide";
-    b.appendChild(el("div", "arb-nom", nomTexte));
-    b.appendChild(el("div", "arb-alerte", "Pas de fiche publiée à ce nom."));
+    b.appendChild(el("div", "arb-nom", p.code));
+    b.appendChild(el("div", "arb-dates", qui(p) + (p.famille ? " · " + p.famille : "")));
   } else {
     b.className += " arb-vide";
-    b.appendChild(el("div", "arb-dates", "Non renseigné"));
+    b.appendChild(el("div", "arb-dates", sansFiche || "Non renseigné"));
   }
   if (note) b.appendChild(el("div", "arb-note-lien", note));
   return b;
@@ -283,26 +372,24 @@ function rangee(boites){
   boites.forEach(function(b){ r.appendChild(b); });
   return r;
 }
-
 function dessinerArbre(p){
-  var arbre = el("div", "arbre");
-  var defile = el("div", "arbre-defile");
+  var arbre = el("div", "zone");
+  var defile = el("div", "arb-defile");
 
   var noteMere = [noteLien(p.mereLien), p.mereRang ? ordinal(p.mereRang) + " épouse du père" : ""].filter(Boolean).join(" · ");
   defile.appendChild(rangee([
-    boite("Père", p._pere, p.pere, "", noteLien(p.pereLien)),
-    boite("Mère", p._mere, p.mere, "", noteMere)
+    boite("Père", p._pere, p.pereCode ? "Fiche non publiée" : "Pas de fiche liée", "", noteLien(p.pereLien)),
+    boite("Mère", p._mere, p.mereCode ? "Fiche non publiée" : "Pas de fiche liée", "", noteMere)
   ]));
   defile.appendChild(el("div", "arb-lien"));
-  defile.appendChild(rangee([boite("Personne", p, null, "arb-moi")]));
+  defile.appendChild(rangee([boite("Cette fiche", p, null, "arb-moi")]));
 
   var us = unionsDe(p);
   if (us.length){
-    defile.appendChild(el("p", "arb-titre", p.sexe === "M" ? "Ses épouses et leurs enfants" : (p.sexe === "F" ? "Ses unions et leurs enfants" : "Ses unions et leurs enfants")));
+    defile.appendChild(el("p", "arb-titre", p.sexe === "M" ? "Ses épouses et leurs enfants" : "Ses unions et leurs enfants"));
     us.forEach(function(u){
       var role = u.inconnu ? "Autre parent" : (p.sexe === "M" ? (u.rang ? ordinal(u.rang) + " épouse" : "Épouse") : (p.sexe === "F" ? "Époux" : "Conjoint(e)"));
-      var note = SITUATIONS[u.statut] || "";
-      defile.appendChild(rangee([boite(role, u.autre, u.nom, "", note)]));
+      defile.appendChild(rangee([boite(role, u.autre, u.inconnu ? "Parent non renseigné" : "Pas de fiche liée", "", SITUATIONS[u.statut] || "")]));
       if (u.enfants.length){
         defile.appendChild(el("div", "arb-lien"));
         defile.appendChild(rangee(u.enfants.map(function(c){ return boite(c.sexe === "F" ? "Fille" : (c.sexe === "M" ? "Fils" : "Enfant"), c); })));
@@ -320,13 +407,11 @@ function dessinerArbre(p){
     defile.appendChild(el("p", "arb-titre", "Ses frères et sœurs"));
     defile.appendChild(rangee(fr.map(function(x){ return boite(roleFratrie(x.q, x.type), x.q); })));
   }
-
   var co = coepouses(p);
   if (co.length){
     defile.appendChild(el("p", "arb-titre", "Ses coépouses"));
-    defile.appendChild(rangee(co.map(function(x){ return boite("Coépouse", x.q, x.nom, "", "Mari : " + nomComplet(x.mari)); })));
+    defile.appendChild(rangee(co.map(function(x){ return boite("Coépouse", x.q, "", "", "Mari : fiche " + x.mari.code); })));
   }
-
   arbre.appendChild(defile);
   return arbre;
 }
@@ -344,7 +429,6 @@ function charger(){
     $("liste").appendChild(el("p", "erreur", "Chargement impossible. Vérifiez votre connexion et réessayez."));
   });
 }
-
 function remplirQuartiers(){
   var vus = {}, noms = [];
   PERSONNES.forEach(function(p){
@@ -358,43 +442,49 @@ function remplirQuartiers(){
     s.appendChild(o);
   });
 }
-
 function carte(p){
   var c = el("div", "personne");
-  c.appendChild(el("h3", "", nomComplet(p) || "Sans nom"));
-  c.appendChild(el("p", "dates", dates(p)));
-  if (p.pere) c.appendChild(el("p", "ligne", "Père : " + p.pere));
-  if (p.mere) c.appendChild(el("p", "ligne", "Mère : " + p.mere));
-  if (p.unions && p.unions.length){
-    p.unions.forEach(function(u, i){
-      c.appendChild(el("p", "ligne", (p.sexe === "M" ? "Épouse " : "Époux ") + (i + 1) + " : " + u.nom));
-    });
-  } else if (p.conjoint){
-    c.appendChild(el("p", "ligne", "Conjoint(e) : " + p.conjoint));
-  }
-  if (p.remarques) c.appendChild(el("p", "ligne", p.remarques));
-  if (estOui(p.incertain)) c.appendChild(el("p", "tag", "Information incertaine"));
+  c.appendChild(el("h3", "", "Fiche " + p.code));
+  c.appendChild(el("p", "dates", qui(p) + (p.quartier ? " · quartier " + p.quartier : "")));
 
-  var zone = el("div", "");
-  var btn = el("button", "bouton bouton-arbre", "Voir l’arbre");
-  btn.type = "button";
-  btn.setAttribute("aria-expanded", "false");
-  btn.onclick = function(){
-    if (zone.firstChild){
-      zone.textContent = "";
-      btn.textContent = "Voir l’arbre";
-      btn.setAttribute("aria-expanded", "false");
+  var zoneArbre = el("div", "");
+  var zoneId = el("div", "zone");
+  zoneId.style.display = "none";
+
+  var bArbre = el("button", "bouton bouton-arbre", "Voir l’arbre");
+  bArbre.type = "button";
+  bArbre.setAttribute("aria-expanded", "false");
+  bArbre.onclick = function(){
+    if (zoneArbre.firstChild){
+      zoneArbre.textContent = "";
+      bArbre.textContent = "Voir l’arbre";
+      bArbre.setAttribute("aria-expanded", "false");
     } else {
-      zone.appendChild(dessinerArbre(p));
-      btn.textContent = "Cacher l’arbre";
-      btn.setAttribute("aria-expanded", "true");
+      zoneArbre.appendChild(dessinerArbre(p));
+      bArbre.textContent = "Cacher l’arbre";
+      bArbre.setAttribute("aria-expanded", "true");
     }
   };
-  c.appendChild(btn);
-  c.appendChild(zone);
+  var bId = el("button", "bouton bouton-arbre", "Identité : demander l’accès");
+  bId.type = "button";
+  bId.setAttribute("aria-expanded", "false");
+  bId.onclick = function(){
+    if (zoneId.style.display === "block"){
+      zoneId.style.display = "none";
+      zoneId.textContent = "";
+      bId.setAttribute("aria-expanded", "false");
+    } else {
+      zoneId.style.display = "block";
+      bId.setAttribute("aria-expanded", "true");
+      ouvrirIdentite(p, zoneId);
+    }
+  };
+  c.appendChild(bArbre);
+  c.appendChild(bId);
+  c.appendChild(zoneArbre);
+  c.appendChild(zoneId);
   return c;
 }
-
 function rendre(){
   var q = $("quartier").value;
   var r = norm($("recherche").value);
@@ -411,23 +501,16 @@ function rendre(){
     liste.appendChild(v);
     return;
   }
-
   var filtre = PERSONNES.filter(function(p){
     if (q && p.quartier !== q) return false;
-    if (r){
-      var noms = (p.unions || []).map(function(u){ return u.nom; }).join(" ");
-      var s = norm([p.nom, p.prenoms, p.famille, p.pere, p.mere, p.conjoint, noms].join(" "));
-      if (s.indexOf(r) < 0) return false;
-    }
+    if (r && norm([p.code, p.famille, p.quartier].join(" ")).indexOf(r) < 0) return false;
     return true;
   });
   $("compte").textContent = filtre.length + (filtre.length > 1 ? " fiches" : " fiche");
-
   if (!filtre.length){
     liste.appendChild(el("p", "vide", "Aucune fiche ne correspond à votre recherche."));
     return;
   }
-
   var groupes = {};
   filtre.forEach(function(p){
     var k = p.famille || "Sans nom de famille";
@@ -440,12 +523,11 @@ function rendre(){
     groupes[k].forEach(function(p){ if (p.quartier) qs[p.quartier] = true; });
     var qn = Object.keys(qs).join(", ");
     if (qn) f.appendChild(el("p", "quartier", "Quartier : " + qn));
-    groupes[k].sort(parNaissance);
+    groupes[k].sort(parCode);
     groupes[k].forEach(function(p){ f.appendChild(carte(p)); });
     liste.appendChild(f);
   });
 }
-
 $("quartier").addEventListener("change", rendre);
 $("recherche").addEventListener("input", rendre);
 charger();
