@@ -2,7 +2,7 @@
    Ne supprime ni ne modifie aucune fonction existante. */
 (function(){
   try{
-    var L=[["mentions-legales.html","Mentions légales"],["charte.html","Charte communautaire"],["confidentialite.html","Politique de confidentialité"],["cgu.html","Conditions générales d’utilisation"],["propriete-intellectuelle.html","Propriété intellectuelle"],["notre-engagement.html","Notre engagement"]];
+    var L=[["mentions-legales.html","Mentions légales"],["charte.html","Charte communautaire"],["confidentialite.html","Politique de confidentialité"],["cgu.html","Conditions générales d’utilisation"],["propriete-intellectuelle.html","Propriété intellectuelle"],["notre-engagement.html","Notre engagement"],["vct-faq.html","Questions fréquentes"]];
     var f=document.querySelector('footer');
     if(f && !document.getElementById('vct-pied')){
       var h='<div id="vct-pied" style="margin-top:14px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:13px;line-height:2">';
