@@ -23,6 +23,7 @@ button.danger{background:#fff;color:var(--rouge);border-color:var(--rouge)}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .boite{background:#fff;border-left:5px solid var(--or);padding:14px 16px;margin:0 0 16px}
 .erreur{display:none;border-left:5px solid var(--rouge);background:#fff;color:#7a1f1f;padding:10px 14px;margin:0 0 14px}
+.info{display:none;border-left:5px solid var(--v);background:#fff;color:var(--vf);padding:10px 14px;margin:0 0 14px;font-weight:600}
 .carte{background:#fff;border-left:5px solid var(--v);padding:14px 16px;margin:0 0 16px}
 .carte h3{font-family:Georgia,"Times New Roman",serif;font-size:20px;margin:0 0 2px;color:var(--vf)}
 .code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(--doux);margin:0 0 8px}
@@ -32,8 +33,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .vide{color:var(--doux)}
 .aide{font-size:14px;color:var(--doux);margin:4px 0 0}
 .photo-fiche{display:block;max-width:180px;width:100%;height:auto;border:3px solid var(--or);border-radius:6px;margin:8px 0 4px}
+.avis{margin-top:10px;padding-top:8px;border-top:1px dashed #b9c9bd}
 #compte{font-weight:600;margin:10px 0}
 #espace{display:none}
+.outil{margin-top:22px;padding-top:14px;border-top:2px solid #dbe6dd}
 </style>
 </head>
 <body>
@@ -45,6 +48,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 
 <main>
   <p class="erreur" id="erreur" role="alert"></p>
+  <p class="info" id="info" role="status"></p>
 
   <div id="connexion" class="boite">
     <label for="email">Adresse e-mail</label>
@@ -55,16 +59,22 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
   </div>
 
   <div id="espace">
-    <label for="filtre">Afficher</label>
-    <select id="filtre">
-      <option value="en_attente">En attente</option>
-      <option value="valide">Validées</option>
-      <option value="refuse">Refusées</option>
+    <label for="section">Section</label>
+    <select id="section">
+      <option value="propositions">Propositions des familles</option>
+      <option value="acces">Demandes d’accès aux identités</option>
     </select>
+    <label for="filtre">Afficher</label>
+    <select id="filtre"></select>
     <p id="compte"></p>
     <div id="liste"></div>
     <button type="button" class="clair" id="btnActualiser">Actualiser</button>
     <button type="button" class="clair" id="btnSortie">Se déconnecter</button>
+
+    <div class="outil">
+      <p class="aide">Protection des fiches déjà validées : écrit l’identité dans la partie privée et remplace la fiche publique par une version sans noms.</p>
+      <button type="button" class="clair" id="btnMigrer">Appliquer la protection aux fiches déjà validées</button>
+    </div>
   </div>
 </main>
 
@@ -83,16 +93,36 @@ firebase.initializeApp({
 var db = firebase.firestore();
 var auth = firebase.auth();
 var COLLECTION = "memoire_propositions";
+var DEMANDES = "memoire_acces_demandes";
 var STATUTS = { en_attente: "en attente", valide: "validée(s)", refuse: "refusée(s)" };
+var STATUTS_ACCES = { en_attente: "en attente", avis_famille: "avec avis de la famille", approuvee: "approuvée(s)", refusee: "refusée(s)", suspendue: "suspendue(s)", revoquee: "révoquée(s)" };
 var LIENS = { sur: "sûr", incertain: "incertain", conteste: "contesté" };
 var SITUATIONS = { en_cours: "en cours", terminee: "terminée", veuvage: "terminée par décès" };
-var PUBLICS = ["code","nom","prenoms","sexe","vivant","naissance","deces","pere","mere","conjoint","famille","quartier","remarques","incertain","villageId","pereCode","pereLien","mereCode","mereLien","mereRang","unions","aPhoto"];
+
+/* Partie publique : aucune identité (ni nom, ni date, ni remarque, ni photo) */
+var PUBLICS = ["code","sexe","famille","quartier","villageId","pereCode","pereLien","mereCode","mereLien","mereRang"];
 function versPublic(d){
   var o = {};
   PUBLICS.forEach(function(k){ if (d[k] !== undefined) o[k] = d[k]; });
+  o.unions = (d.unions || []).map(function(u){
+    var x = {};
+    if (u.code) x.code = u.code;
+    if (u.statut) x.statut = u.statut;
+    if (u.rang) x.rang = u.rang;
+    if (u.ordre) x.ordre = u.ordre;
+    return x;
+  });
+  return o;
+}
+/* Partie privée : identité complète, lisible seulement par le fondateur ou avec un accès approuvé */
+var IDENTITES = ["code","villageId","nom","prenoms","sexe","vivant","naissance","deces","pere","mere","conjoint","famille","quartier","remarques","incertain","unions","aPhoto","pereCode","pereLien","mereCode","mereLien","mereRang"];
+function versIdentite(d){
+  var o = {};
+  IDENTITES.forEach(function(k){ if (d[k] !== undefined) o[k] = d[k]; });
   return o;
 }
 function pubRef(code){ return db.collection("memoire_publique").doc(code); }
+function idRef(code){ return db.collection("memoire_identites").doc(code); }
 function photoRef(code){ return db.collection("memoire_photos").doc(code); }
 var AFFICHAGE = [["nom","Nom"],["prenoms","Prénoms"],["sexe","Sexe"],["vivant","Vivant"],["naissance","Naissance"],["deces","Décès"],["pere","Père"],["mere","Mère"],["famille","Famille"],["quartier","Quartier"],["remarques","Remarques"]];
 
@@ -105,6 +135,13 @@ function el(tag, cls, txt){
 }
 function msg(t){
   var e = $("erreur");
+  if (!t){ e.style.display = "none"; return; }
+  e.textContent = t;
+  e.style.display = "block";
+  window.scrollTo(0, 0);
+}
+function info(t){
+  var e = $("info");
   if (!t){ e.style.display = "none"; return; }
   e.textContent = t;
   e.style.display = "block";
@@ -125,10 +162,21 @@ function fusion(a, b){
   return n;
 }
 
+function remplirFiltre(){
+  var f = $("filtre");
+  var liste = $("section").value === "acces" ? STATUTS_ACCES : STATUTS;
+  f.textContent = "";
+  Object.keys(liste).forEach(function(k){
+    var o = el("option", "", liste[k]);
+    o.value = k;
+    f.appendChild(o);
+  });
+}
+
 auth.onAuthStateChanged(function(u){
   $("connexion").style.display = u ? "none" : "block";
   $("espace").style.display = u ? "block" : "none";
-  if (u) charger();
+  if (u){ remplirFiltre(); charger(); }
 });
 
 $("btnConnexion").addEventListener("click", function(){
@@ -140,9 +188,12 @@ $("btnConnexion").addEventListener("click", function(){
 $("btnSortie").addEventListener("click", function(){ auth.signOut(); });
 $("btnActualiser").addEventListener("click", charger);
 $("filtre").addEventListener("change", charger);
+$("section").addEventListener("change", function(){ remplirFiltre(); charger(); });
+$("btnMigrer").addEventListener("click", migrer);
 
 function charger(){
   msg("");
+  if ($("section").value === "acces"){ chargerAcces(); return; }
   var filtre = $("filtre").value;
   var liste = $("liste");
   liste.textContent = "Chargement...";
@@ -193,8 +244,7 @@ function afficherPhoto(c, d){
       im.alt = "Photo proposée";
       im.src = p;
       bloc.appendChild(im);
-      var publiee = s.data().publie === true;
-      bloc.appendChild(el("span", "aide", publiee ? "Photo publiée sur le site." : "Photo visible par vous seul. Elle ne sera publiée que si vous validez la fiche."));
+      bloc.appendChild(el("span", "aide", "Photo visible par vous seul. Elle n’est montrée qu’aux personnes dont vous avez approuvé l’accès."));
     } else {
       etat.textContent = "annoncée, mais non reçue.";
     }
@@ -228,7 +278,7 @@ function carte(d){
   }
   if (d.aPhoto) afficherPhoto(c, d);
   if (d.statut === "valide"){
-    c.appendChild(el("p", "ligne", d.publie ? "Publiable sur le site." : "Validée, mais non publiable (autorisation d’une personne vivante manquante)."));
+    c.appendChild(el("p", "ligne", d.publie ? "Publiée sans noms. Identité gardée en privé." : "Validée, mais non publiable (autorisation d’une personne vivante manquante)."));
   }
   var dec = el("p", "declarant", "Proposé par " + (d.declarantNom || "?") + " (" + (d.lien || "lien non précisé") + "). ");
   var w = lienWhatsapp(d.declarantWhatsapp);
@@ -257,9 +307,10 @@ function bouton(txt, cls, fn){
 }
 
 function valider(d){
-  msg("");
+  msg(""); info("");
   var village = d.villageId || "danyi-todome-darave";
-  db.collection("memoire_publique").where("villageId", "==", village).get().then(function(snap){
+  /* Les noms se cherchent dans la partie privée, jamais dans la partie publique */
+  db.collection("memoire_identites").where("villageId", "==", village).get().then(function(snap){
     var pub = [];
     snap.forEach(function(x){ pub.push(x.data()); });
     var dbl = pub.filter(function(p){
@@ -289,18 +340,18 @@ function valider(d){
     var n = fusion(d, m);
     var publie = true;
     if (n.vivant === "oui"){
-      publie = window.confirm("Cette personne est vivante. Confirmez-vous avoir son autorisation de publication (fiche et photo) ?");
+      publie = window.confirm("Cette personne est vivante. Confirmez-vous avoir son autorisation de publication (fiche sans noms, identité sur accès approuvé) ?");
     }
     var champs = fusion(m, {
       statut: "valide",
       publie: publie,
       dateValidation: firebase.firestore.FieldValue.serverTimestamp()
     });
-    var etape = publie ? pubRef(n.code).set(versPublic(n)) : Promise.resolve();
+    var etape = publie ? Promise.all([idRef(n.code).set(versIdentite(n)), pubRef(n.code).set(versPublic(n))]) : Promise.resolve();
     return etape.then(function(){
       return db.collection(COLLECTION).doc(n.code).update(champs);
     }).then(function(){
-      if (!publie) return pubRef(n.code).delete();
+      if (!publie) return Promise.all([pubRef(n.code).delete(), idRef(n.code).delete()]);
     }).then(function(){
       if (n.aPhoto) return photoRef(n.code).update({ publie: publie }).catch(function(){});
     }).then(charger);
@@ -310,9 +361,9 @@ function valider(d){
 }
 
 function refuser(d){
-  msg("");
+  msg(""); info("");
   db.collection(COLLECTION).doc(d.code).update({ statut: "refuse", publie: false }).then(function(){
-    return pubRef(d.code).delete();
+    return Promise.all([pubRef(d.code).delete(), idRef(d.code).delete()]);
   }).then(function(){
     if (d.aPhoto) return photoRef(d.code).update({ publie: false }).catch(function(){});
   }).then(charger).catch(function(){
@@ -322,21 +373,22 @@ function refuser(d){
 
 function retirerPhoto(d){
   if (!window.confirm("Retirer définitivement la photo de la fiche " + d.code + " ?")) return;
-  msg("");
+  msg(""); info("");
   photoRef(d.code).delete().then(function(){
     return db.collection(COLLECTION).doc(d.code).update({ aPhoto: false });
   }).then(function(){
-    if (d.statut === "valide" && d.publie) return pubRef(d.code).update({ aPhoto: false }).catch(function(){});
+    if (d.statut === "valide" && d.publie) return idRef(d.code).update({ aPhoto: false }).catch(function(){});
   }).then(charger).catch(function(){
     msg("Retrait impossible. Réessayez.");
   });
 }
 
 function enregistrerCorrection(d, m){
-  msg("");
+  msg(""); info("");
   db.collection(COLLECTION).doc(d.code).update(m).then(function(){
     if (d.statut === "valide" && d.publie){
-      return pubRef(d.code).set(versPublic(fusion(d, m)));
+      var n = fusion(d, m);
+      return Promise.all([idRef(d.code).set(versIdentite(n)), pubRef(d.code).set(versPublic(n))]);
     }
   }).then(charger).catch(function(){
     msg("Modification impossible. Réessayez.");
@@ -345,13 +397,36 @@ function enregistrerCorrection(d, m){
 
 function supprimer(d){
   if (!window.confirm("Supprimer définitivement la proposition " + d.code + " (et sa photo) ?")) return;
-  msg("");
+  msg(""); info("");
   db.collection(COLLECTION).doc(d.code).delete().then(function(){
     return pubRef(d.code).delete();
+  }).then(function(){
+    return idRef(d.code).delete();
   }).then(function(){
     return photoRef(d.code).delete();
   }).then(charger).catch(function(){
     msg("Suppression impossible. Réessayez.");
+  });
+}
+
+/* Étape de protection des fiches déjà validées : à toucher une seule fois, par vous */
+function migrer(){
+  if (!window.confirm("Pour chaque fiche validée et publiable, l’identité sera écrite dans la partie privée et la fiche publique sera remplacée par une version sans noms. Continuer ?")) return;
+  msg(""); info("");
+  db.collection(COLLECTION).where("statut", "==", "valide").get().then(function(snap){
+    var ops = [], n = 0;
+    snap.forEach(function(x){
+      var d = x.data();
+      if (d.publie === true){
+        n++;
+        ops.push(idRef(d.code).set(versIdentite(d)).then(function(){
+          return pubRef(d.code).set(versPublic(d));
+        }));
+      }
+    });
+    return Promise.all(ops).then(function(){ info("Terminé : " + n + " fiche(s) protégée(s)."); });
+  }).catch(function(){
+    msg("Protection impossible. Rien n’a été supprimé. Réessayez.");
   });
 }
 
@@ -418,6 +493,132 @@ function corriger(d, c){
     enregistrerCorrection(d, m);
   }));
   c.appendChild(bouton("Annuler", "clair", charger));
+}
+
+/* ---------- Demandes d'accès aux identités : seule votre approbation ouvre un accès ---------- */
+function chargerAcces(){
+  var filtre = $("filtre").value;
+  var liste = $("liste");
+  liste.textContent = "Chargement...";
+  db.collection(DEMANDES).where("statut", "==", filtre).get().then(function(snap){
+    var docs = [];
+    snap.forEach(function(x){ docs.push(x.data()); });
+    docs.sort(function(a, b){
+      return (a.date && b.date) ? b.date.seconds - a.date.seconds : 0;
+    });
+    $("compte").textContent = docs.length + " demande(s) " + STATUTS_ACCES[filtre];
+    liste.textContent = "";
+    if (!docs.length){
+      liste.appendChild(el("p", "vide", "Aucune demande pour le moment."));
+      return;
+    }
+    docs.forEach(function(d){ liste.appendChild(carteAcces(d)); });
+  }).catch(function(){
+    liste.textContent = "";
+    msg("Lecture impossible : accès refusé ou connexion perdue. Connectez-vous avec le compte du fondateur.");
+  });
+}
+
+function carteAcces(d){
+  var c = el("article", "carte");
+  c.appendChild(el("h3", "", "Accès à la fiche " + (d.fiche || "?")));
+  c.appendChild(el("p", "code", (d.code || "") + (d.date && d.date.seconds ? " · " + new Date(d.date.seconds * 1000).toLocaleString("fr-FR") : "")));
+  ligne(c, "Demandeur", d.nom || "?");
+  ligne(c, "Lien avec la famille", d.lien || "non précisé");
+  ligne(c, "Motif", d.motif || "non précisé");
+  ligne(c, "Village", d.villageId || "");
+  var w = lienWhatsapp(d.whatsapp);
+  if (w){
+    var p = el("p", "declarant", "");
+    var a = el("a", "", "Écrire au demandeur sur WhatsApp");
+    a.href = w;
+    a.target = "_blank";
+    a.rel = "noopener";
+    p.appendChild(a);
+    c.appendChild(p);
+  }
+
+  /* Avis du responsable familial : noté par vous après l'avoir contacté */
+  var av = el("div", "avis");
+  av.appendChild(el("label", "", "Avis du responsable familial (noté par vous)"));
+  var sel = el("select");
+  [["","Pas encore consulté"],["favorable","Favorable"],["defavorable","Défavorable"]].forEach(function(o){
+    var op = el("option", "", o[1]);
+    op.value = o[0];
+    sel.appendChild(op);
+  });
+  sel.value = d.avisFamille || "";
+  av.appendChild(sel);
+  av.appendChild(el("label", "", "Note interne (facultatif)"));
+  var note = el("textarea");
+  note.maxLength = 300;
+  note.value = d.noteFamille || "";
+  av.appendChild(note);
+  av.appendChild(bouton("Enregistrer l’avis", "clair", function(){
+    var m = { avisFamille: sel.value, noteFamille: note.value.trim() };
+    if (d.statut === "en_attente" && sel.value) m.statut = "avis_famille";
+    msg(""); info("");
+    db.collection(DEMANDES).doc(d.code).update(m).then(charger).catch(function(){
+      msg("Enregistrement impossible. Réessayez.");
+    });
+  }));
+  c.appendChild(av);
+  c.appendChild(el("p", "aide", "Un avis favorable n’ouvre aucun accès : seule votre approbation l’active."));
+
+  var s = d.statut;
+  if (s === "en_attente" || s === "avis_famille" || s === "refusee" || s === "suspendue"){
+    c.appendChild(bouton(s === "suspendue" ? "Réactiver l’accès" : "Approuver l’accès", "", function(){ approuver(d); }));
+  }
+  if (s === "en_attente" || s === "avis_famille"){
+    c.appendChild(bouton("Refuser", "danger", function(){ changerStatut(d, "refusee", null); }));
+  }
+  if (s === "approuvee"){
+    c.appendChild(bouton("Suspendre l’accès", "danger", function(){ changerStatut(d, "suspendue", "suspendu"); }));
+  }
+  if (s === "approuvee" || s === "suspendue"){
+    c.appendChild(bouton("Révoquer l’accès", "danger", function(){ changerStatut(d, "revoquee", "revoque"); }));
+  }
+  c.appendChild(bouton("Supprimer la demande", "danger", function(){ supprimerDemande(d); }));
+  return c;
+}
+
+function cleAcces(d){ return d.uid + "_" + d.fiche; }
+
+function approuver(d){
+  var avis = d.avisFamille === "favorable" ? "avis favorable de la famille" : (d.avisFamille === "defavorable" ? "AVIS DÉFAVORABLE de la famille" : "famille non consultée");
+  if (!window.confirm("Approuver l’accès de « " + (d.nom || "?") + " » à la fiche " + d.fiche + " (" + avis + ") ? Vous seul prenez cette décision.")) return;
+  msg(""); info("");
+  var ts = firebase.firestore.FieldValue.serverTimestamp();
+  var b = db.batch();
+  b.set(db.collection("memoire_acces").doc(cleAcces(d)), { statut: "approuve", fiche: d.fiche, uid: d.uid, demande: d.code, villageId: d.villageId || "", date: ts });
+  b.update(db.collection(DEMANDES).doc(d.code), { statut: "approuvee", dateDecision: ts });
+  b.commit().then(charger).catch(function(){
+    msg("Approbation impossible. Réessayez.");
+  });
+}
+
+function changerStatut(d, statutDemande, statutAcces){
+  var txt = statutDemande === "refusee" ? "Refuser cette demande ?" : (statutDemande === "suspendue" ? "Suspendre cet accès ? Il s’arrête aussitôt." : "Révoquer cet accès ? Il s’arrête aussitôt.");
+  if (!window.confirm(txt)) return;
+  msg(""); info("");
+  var ts = firebase.firestore.FieldValue.serverTimestamp();
+  var b = db.batch();
+  b.update(db.collection(DEMANDES).doc(d.code), { statut: statutDemande, dateDecision: ts });
+  if (statutAcces) b.set(db.collection("memoire_acces").doc(cleAcces(d)), { statut: statutAcces, fiche: d.fiche, uid: d.uid, demande: d.code, villageId: d.villageId || "", date: ts });
+  b.commit().then(charger).catch(function(){
+    msg("Modification impossible. Réessayez.");
+  });
+}
+
+function supprimerDemande(d){
+  if (!window.confirm("Supprimer cette demande et l’accès qui lui est lié ?")) return;
+  msg(""); info("");
+  var b = db.batch();
+  b.delete(db.collection(DEMANDES).doc(d.code));
+  b.delete(db.collection("memoire_acces").doc(cleAcces(d)));
+  b.commit().then(charger).catch(function(){
+    msg("Suppression impossible. Réessayez.");
+  });
 }
 </script>
 </body>
