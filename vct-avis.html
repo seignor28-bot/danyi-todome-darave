@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Notes et avis – VCT</title>
+<meta name="description" content="Les notes et avis des visiteurs de VILLAGE CONNECT TOGO. Toutes les évaluations sont vérifiées avant publication.">
+<style>
+:root{--vf:#14452f;--v:#1f6b3a;--or:#c9a227;--fond:#f3f7f3;--t:#1b2a21;--doux:#4d5e54}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--t);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;line-height:1.55;padding-bottom:env(safe-area-inset-bottom,0px)}
+header{background:var(--vf);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 22px;border-bottom:4px solid var(--or)}
+header a{color:#e9d9a0;text-decoration:none;font-size:15px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:27px;line-height:1.2;margin:10px 0 8px}
+header p{margin:0;color:#e4efe7}
+main{max-width:40em;margin:0 auto;padding:20px 16px 10px}
+.resume{background:#fff;border-left:5px solid var(--or);padding:16px;margin:0 0 18px}
+.haut{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.moyenne{font-family:Georgia,"Times New Roman",serif;font-size:56px;line-height:1;color:var(--vf);font-weight:700}
+.etoiles{position:relative;display:inline-block;font-size:28px;line-height:1;letter-spacing:2px;white-space:nowrap}
+.etoiles .fond{color:#d3dcd5}
+.etoiles .plein{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;color:var(--or)}
+.petit .etoiles{font-size:18px}
+.total{color:var(--doux);margin:2px 0 0;font-size:15px}
+.barres{margin-top:14px}
+.barre{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:15px}
+.barre .lib{width:34px;text-align:right;white-space:nowrap}
+.barre .piste{flex:1;height:12px;background:#e3ebe5;border-radius:6px;overflow:hidden}
+.barre .rempli{height:100%;background:var(--or);border-radius:6px}
+.barre .nb{width:34px;color:var(--doux)}
+.vide{background:#fff;border-left:5px solid var(--or);padding:14px 16px;margin:0 0 18px}
+h2{font-family:Georgia,"Times New Roman",serif;font-size:21px;color:var(--vf);margin:22px 0 10px}
+.avis{background:#fff;border-left:5px solid var(--v);padding:12px 14px;margin:0 0 12px}
+.avis .qui{font-weight:700;margin:0}
+.avis .date{color:var(--doux);font-size:14px;margin:0 0 4px}
+.avis p.texte{margin:6px 0 0}
+label{display:block;font-weight:600;font-size:15px;margin:12px 0 4px}
+input,textarea{width:100%;padding:12px;border:1px solid #b9c9bd;border-radius:6px;font-size:16px;font-family:inherit;color:var(--t);background:#fff}
+textarea{min-height:90px}
+input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.aide{font-size:14px;color:var(--doux);margin:4px 0 0}
+button.principal{width:100%;background:var(--v);color:#fff;border:2px solid var(--v);border-radius:6px;padding:15px;font-size:17px;font-weight:700;margin:8px 0;font-family:inherit}
+button.principal:disabled{opacity:.6}
+button.secondaire{width:100%;background:#fff;color:var(--vf);border:2px solid var(--v);border-radius:6px;padding:13px;font-size:16px;font-weight:700;margin:8px 0;font-family:inherit}
+.choix{display:flex;gap:6px;margin:6px 0}
+.choix button{flex:1;font-size:30px;line-height:1;padding:10px 0;border:2px solid #b9c9bd;background:#fff;color:#c4cdc6;border-radius:8px;font-family:inherit}
+.choix button.on{color:var(--or);border-color:var(--or)}
+.case{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-weight:400;font-size:15px}
+.case input{width:22px;height:22px;flex:0 0 22px;margin:2px 0 0}
+.hp{position:absolute;left:-9999px}
+.erreur{display:none;border-left:5px solid #a33;background:#fff;color:#7a1f1f;padding:10px 14px;margin:10px 0}
+.merci{background:var(--vf);color:#fff;padding:14px 16px;margin:10px 0}
+.merci strong{color:#f1e3ae}
+footer{max-width:40em;margin:0 auto;padding:14px 16px 30px;font-size:14px;color:var(--doux)}
+</style>
+</head>
+<body>
+<header>
+<a href="index.html">← Retour à l’accueil</a>
+<h1>Notes et avis</h1>
+<p>Ce que pensent les visiteurs de VILLAGE CONNECT TOGO.</p>
+</header>
+<main>
+<section class="resume" id="resume" aria-live="polite">Chargement…</section>
+
+<div id="zoneAvis"></div>
+
+<h2 id="titreListe" style="display:none">Avis des visiteurs</h2>
+<div id="liste"></div>
+</main>
+<footer>Toutes les évaluations sont vérifiées avant publication par VILLAGE CONNECT TOGO. Les notes affichées sont celles qui ont été réellement reçues et validées.</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyAQDquVqKsi0ZlE5_ZpDd_OOj36JxqlMLk",
+  authDomain: "danyi-todome-darave.firebaseapp.com",
+  projectId: "danyi-todome-darave",
+  storageBucket: "danyi-todome-darave.firebasestorage.app",
+  messagingSenderId: "67769445358",
+  appId: "1:67769445358:web:634e48fc3af89dd56abcff"
+});
+var db = firebase.firestore();
+var auth = firebase.auth();
+function $(i){ return document.getElementById(i); }
+function el(t, c, x){ var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+function villageCourant(){
+  var m = /[?&]village=([a-z0-9-]+)/.exec(location.search);
+  return m ? m[1] : "danyi-todome-darave";
+}
+var V = villageCourant();
+var ETATS = {
+  en_attente: "Votre évaluation a bien été reçue. Elle est en cours de vérification avant publication.",
+  publie: "Votre évaluation est publiée. Merci !",
+  refuse: "Votre évaluation n’a pas été retenue."
+};
+
+function virgule(n){ return String(n).replace(".", ","); }
+function etoiles(valeur){
+  var s = el("span", "etoiles");
+  s.setAttribute("role", "img");
+  s.setAttribute("aria-label", virgule(Math.round(valeur * 10) / 10) + " sur 5");
+  s.appendChild(el("span", "fond", "★★★★★"));
+  var p = el("span", "plein", "★★★★★");
+  p.style.width = Math.max(0, Math.min(100, valeur / 5 * 100)) + "%";
+  s.appendChild(p);
+  return s;
+}
+function dateCourte(d){
+  return d && d.seconds ? new Date(d.seconds * 1000).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "";
+}
+
+/* ---- Statistiques calculées uniquement à partir des évaluations validées ---- */
+function afficher(docs){
+  var r = $("resume");
+  r.textContent = "";
+  var n = docs.length;
+  if (!n){
+    r.className = "vide";
+    r.appendChild(etoiles(0));
+    r.appendChild(el("p", "", "Aucune évaluation pour le moment."));
+    r.appendChild(el("p", "aide", "Soyez le premier à donner votre avis."));
+    $("liste").textContent = "";
+    $("titreListe").style.display = "none";
+    return;
+  }
+  r.className = "resume";
+  var somme = 0, cpt = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+  docs.forEach(function(d){ somme += d.note; cpt[d.note]++; });
+  var moy = somme / n;
+  var haut = el("div", "haut");
+  haut.appendChild(el("div", "moyenne", virgule((Math.round(moy * 10) / 10).toFixed(1))));
+  var col = el("div", "");
+  col.appendChild(etoiles(moy));
+  col.appendChild(el("p", "total", n + (n > 1 ? " évaluations" : " évaluation")));
+  haut.appendChild(col);
+  r.appendChild(haut);
+  var barres = el("div", "barres");
+  for (var k = 5; k >= 1; k--){
+    var l = el("div", "barre");
+    l.appendChild(el("span", "lib", k + " ★"));
+    var piste = el("span", "piste");
+    var rem = el("span", "rempli");
+    rem.style.display = "block";
+    rem.style.width = (cpt[k] / n * 100) + "%";
+    piste.appendChild(rem);
+    l.appendChild(piste);
+    l.appendChild(el("span", "nb", String(cpt[k])));
+    barres.appendChild(l);
+  }
+  r.appendChild(barres);
+
+  var avecTexte = docs.filter(function(d){ return d.commentaire && d.commentaire.trim(); });
+  avecTexte.sort(function(a, b){ return (b.date && a.date) ? b.date.seconds - a.date.seconds : 0; });
+  var liste = $("liste");
+  liste.textContent = "";
+  $("titreListe").style.display = avecTexte.length ? "block" : "none";
+  avecTexte.forEach(function(d){
+    var c = el("article", "avis");
+    c.appendChild(el("p", "qui", d.nom && d.nom.trim() ? d.nom : "Visiteur"));
+    var ligne = el("div", "petit");
+    ligne.appendChild(etoiles(d.note));
+    c.appendChild(ligne);
+    c.appendChild(el("p", "date", dateCourte(d.date)));
+    c.appendChild(el("p", "texte", d.commentaire));
+    liste.appendChild(c);
+  });
+}
+function charger(){
+  db.collection("notes_avis").where("villageId", "==", V).where("statut", "==", "publie").get().then(function(snap){
+    var docs = [];
+    snap.forEach(function(x){
+      var d = x.data();
+      if (typeof d.note === "number" && d.note >= 1 && d.note <= 5) docs.push(d);
+    });
+    afficher(docs);
+  }).catch(function(){
+    $("resume").className = "vide";
+    $("resume").textContent = "Chargement impossible. Vérifiez votre connexion et réessayez.";
+  });
+}
+
+/* ---- Donner son avis : une évaluation par appareil, validée avant publication ---- */
+function utilisateur(){
+  return new Promise(function(res, rej){
+    var off = auth.onAuthStateChanged(function(u){
+      off();
+      if (u) res(u);
+      else auth.signInAnonymously().then(function(c){ res(c.user); }).catch(rej);
+    });
+  });
+}
+function montrerEtat(zone, d){
+  zone.textContent = "";
+  var m = el("div", "merci");
+  m.appendChild(el("p", "", ETATS[d.statut] || ETATS.en_attente));
+  zone.appendChild(m);
+}
+function formulaire(zone, u){
+  zone.textContent = "";
+  var note = 0;
+  zone.appendChild(el("label", "", "Votre note"));
+  var choix = el("div", "choix");
+  var boutons = [];
+  for (var i = 1; i <= 5; i++){
+    (function(v){
+      var b = el("button", "", "★");
+      b.type = "button";
+      b.setAttribute("aria-label", v + (v > 1 ? " étoiles" : " étoile"));
+      b.setAttribute("aria-pressed", "false");
+      b.onclick = function(){
+        note = v;
+        boutons.forEach(function(x, j){
+          x.className = j < v ? "on" : "";
+          x.setAttribute("aria-pressed", j === v - 1 ? "true" : "false");
+        });
+      };
+      boutons.push(b);
+      choix.appendChild(b);
+    })(i);
+  }
+  zone.appendChild(choix);
+  zone.appendChild(el("label", "", "Votre commentaire (facultatif)"));
+  var com = el("textarea");
+  com.maxLength = 500;
+  zone.appendChild(com);
+  zone.appendChild(el("label", "", "Votre nom ou prénom (facultatif)"));
+  var nom = el("input");
+  nom.maxLength = 40;
+  nom.autocomplete = "name";
+  zone.appendChild(nom);
+  zone.appendChild(el("p", "aide", "S’il est rempli, il sera visible avec votre commentaire. Sinon, « Visiteur » sera affiché."));
+  var hp = el("input", "hp");
+  hp.tabIndex = -1;
+  hp.setAttribute("aria-hidden", "true");
+  hp.autocomplete = "off";
+  zone.appendChild(hp);
+  var lc = el("label", "case");
+  var cb = el("input");
+  cb.type = "checkbox";
+  lc.appendChild(cb);
+  lc.appendChild(el("span", "", "J’accepte que mon évaluation soit examinée puis publiée par VILLAGE CONNECT TOGO. Elle peut être refusée."));
+  zone.appendChild(lc);
+  var err = el("p", "erreur");
+  zone.appendChild(err);
+  var envoi = el("button", "principal", "Envoyer mon avis");
+  envoi.type = "button";
+  envoi.onclick = function(){
+    err.style.display = "none";
+    if (hp.value) return;
+    var m = null;
+    if (!note) m = "Choisissez une note de 1 à 5 étoiles.";
+    else if (!cb.checked) m = "Cochez la case pour accepter.";
+    if (m){ err.textContent = m; err.style.display = "block"; return; }
+    envoi.disabled = true;
+    envoi.textContent = "Envoi…";
+    db.collection("notes_avis").doc(u.uid).set({
+      uid: u.uid, note: note, commentaire: com.value.trim(), nom: nom.value.trim(),
+      villageId: V, consentement: true, statut: "en_attente",
+      date: firebase.firestore.FieldValue.serverTimestamp()
+    }).then(function(){
+      montrerEtat(zone, { statut: "en_attente" });
+    }).catch(function(){
+      envoi.disabled = false;
+      envoi.textContent = "Envoyer mon avis";
+      err.textContent = "L’envoi a échoué. Réessayez.";
+      err.style.display = "block";
+    });
+  };
+  zone.appendChild(envoi);
+}
+function demarrer(){
+  var zone = $("zoneAvis");
+  var b = el("button", "secondaire", "Donner mon avis");
+  b.type = "button";
+  b.onclick = function(){
+    b.style.display = "none";
+    var z = el("div", "");
+    zone.appendChild(z);
+    z.textContent = "Chargement…";
+    utilisateur().then(function(u){
+      return db.collection("notes_avis").doc(u.uid).get().then(function(s){
+        if (s.exists) montrerEtat(z, s.data());
+        else formulaire(z, u);
+      });
+    }).catch(function(){
+      z.textContent = "";
+      var e = el("p", "erreur", "Impossible pour le moment. Vérifiez votre connexion et réessayez.");
+      e.style.display = "block";
+      z.appendChild(e);
+    });
+  };
+  zone.appendChild(b);
+}
+demarrer();
+charger();
+</script>
+<script src="protect.js" defer></script>
+</body>
+</html>
