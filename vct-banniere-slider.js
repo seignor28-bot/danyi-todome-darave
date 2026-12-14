@@ -1,12 +1,8 @@
-/* VCT - Bannière d'accueil défilante (7 images, change toutes les 5 secondes) */
+/* VCT - Bannière d'accueil défilante (3 images, change toutes les 5 secondes) */
 (function () {
   var DIAPOS = [
-    ['vct-danyi-panneau.webp', 'Panneau DANYI', 'Danyi : identité commune à tous nos villages'],
     ['images/image-03.jpg', 'Le village réuni sous l\'arbre', 'Le village se réunit, la parole circule'],
-    ['images/image-13.jpg', 'Agriculteur avec son téléphone', 'Agriculture : rester connecté depuis le champ'],
     ['images/image-14.jpg', 'Un ancien parle aux jeunes', 'Sagesse des anciens, énergie des jeunes'],
-    ['images/image-15.jpg', 'Commerçants avec une tablette', 'Commerce : vendre et se faire connaître'],
-    ['images/image-16.jpg', 'Famille avec le drapeau du Togo', 'Diaspora : rester proche de la famille'],
     ['images/image-20.jpg', 'Route côtière du Togo', 'Ensemble, connectons nos villages']
   ];
   function init() {
@@ -19,7 +15,7 @@
       '#vct-banniere .vb-zone img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s}' +
       '#vct-banniere .vb-zone img.on{opacity:1}' +
       '#vct-banniere .vb-bandeau{background:linear-gradient(135deg,#0B4D2C,#126B3B);padding:12px 14px;border-top:3px solid #C9A227}' +
-      '#vct-banniere .vb-slogan{margin:0;color:#F2D575;font-size:1.1rem;font-weight:700;line-height:1.3;min-height:2.6em;display:flex;align-items:center;justify-content:center}' +
+      '#vct-banniere .vb-slogan{margin:0;color:#FFF8DC;font-size:1.1rem;font-weight:700;line-height:1.3;min-height:2.6em;display:flex;align-items:center;justify-content:center}' +
       '#vct-banniere .vb-points{margin:8px 0 0;display:flex;gap:7px;justify-content:center}' +
       '#vct-banniere .vb-points span{width:9px;height:9px;border-radius:50%;background:#fff;opacity:.4}' +
       '#vct-banniere .vb-points span.on{background:#F2D575;opacity:1}' +
