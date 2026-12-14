@@ -1,9 +1,10 @@
-/* VCT - Bannière d'accueil défilante (3 images, change toutes les 5 secondes) */
+/* VCT - Bannière d'accueil défilante (4 vraies photos, change toutes les 5 secondes) */
 (function () {
   var DIAPOS = [
-    ['images/image-03.jpg', 'Le village réuni sous l\'arbre', 'Le village se réunit, la parole circule'],
-    ['images/image-14.jpg', 'Un ancien parle aux jeunes', 'Sagesse des anciens, énergie des jeunes'],
-    ['images/image-20.jpg', 'Route côtière du Togo', 'Ensemble, connectons nos villages']
+    ['images/vct-village-04.webp', 'La rue principale du village', 'Ensemble, connectons nos villages'],
+    ['images/vct-fete-02.webp', 'La foule réunie sur la crête pour la fête', 'Tout un village réuni pour la fête'],
+    ['images/vct-fete-03.webp', 'Vue d\'ensemble de la fête du village', 'Nos traditions, notre fierté'],
+    ['images/vct-fete-01.webp', 'Les collines autour du village', 'Nos racines, notre avenir']
   ];
   function init() {
     if (document.getElementById('vct-banniere')) return;
@@ -18,8 +19,7 @@
       '#vct-banniere .vb-slogan{margin:0;color:#FFF8DC;font-size:1.1rem;font-weight:700;line-height:1.3;min-height:2.6em;display:flex;align-items:center;justify-content:center}' +
       '#vct-banniere .vb-points{margin:8px 0 0;display:flex;gap:7px;justify-content:center}' +
       '#vct-banniere .vb-points span{width:9px;height:9px;border-radius:50%;background:#fff;opacity:.4}' +
-      '#vct-banniere .vb-points span.on{background:#F2D575;opacity:1}' +
-      '#vct-banniere .vb-note{margin:6px 0 0;color:#fff;font-size:.72rem;opacity:.75}';
+      '#vct-banniere .vb-points span.on{background:#F2D575;opacity:1}';
     document.head.appendChild(st);
 
     var imgs = '', pts = '';
@@ -33,8 +33,7 @@
     bloc.innerHTML =
       '<div class="vb-cadre"><div class="vb-zone">' + imgs + '</div>' +
       '<div class="vb-bandeau"><p class="vb-slogan">' + DIAPOS[0][2] + '</p>' +
-      '<div class="vb-points">' + pts + '</div>' +
-      '<p class="vb-note">Images à titre illustratif</p></div></div>';
+      '<div class="vb-points">' + pts + '</div></div></div>';
 
     var acc = document.getElementById('accueil');
     if (acc) acc.insertBefore(bloc, acc.firstChild);
