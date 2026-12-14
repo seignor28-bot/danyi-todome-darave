@@ -1,0 +1,14 @@
+/* Moins de vert : fonds clairs, vert réservé aux accents */
+body { background: #faf8f3 !important; }
+header, .header, .entete, nav, .menu {
+  background: #ffffff !important;
+  color: #1f5c2e !important;
+  border-bottom: 3px solid #1f5c2e;
+}
+header *, .header *, nav a, .menu a { color: #1f5c2e !important; }
+footer, .footer, .pied {
+  background: #f1ede2 !important;
+  color: #333 !important;
+}
+footer a, .footer a { color: #1f5c2e !important; }
+section, .section, .bloc, .carte, .card { background-color: #ffffff; }
