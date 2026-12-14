@@ -1,0 +1,66 @@
+/* VCT – améliorations mobile : menu burger, en-tête compact, bouton d'action */
+(function () {
+  var css = '\
+@media (max-width:768px){\
+ header{padding-top:6px!important;padding-bottom:6px!important;min-height:0!important;position:sticky;top:0;z-index:50}\
+ header img{max-height:38px!important;width:auto}\
+ header h1,header .brand{font-size:15px!important;line-height:1.2!important;margin:0!important}\
+ header p,header small{font-size:11px!important;margin:0!important}\
+ #vct-burger{display:flex!important}\
+ #nav{display:none!important;position:fixed;left:0;right:0;top:54px;bottom:0;background:#166534;overflow-y:auto;z-index:49;flex-direction:column;padding:8px 0;margin:0}\
+ #nav.vct-open{display:flex!important}\
+ #nav a,#nav button{display:block!important;width:100%;text-align:left;padding:16px 22px!important;font-size:18px!important;color:#fff8dc!important;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.15)!important;border-radius:0!important;text-decoration:none}\
+}\
+#vct-burger{display:none;margin-left:auto;background:none;border:0;width:44px;height:44px;flex-direction:column;justify-content:center;align-items:center;gap:5px;cursor:pointer}\
+#vct-burger span{display:block;width:24px;height:3px;background:#fff;border-radius:2px;transition:.25s}\
+#vct-burger.x span:nth-child(1){transform:translateY(8px) rotate(45deg)}\
+#vct-burger.x span:nth-child(2){opacity:0}\
+#vct-burger.x span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}\
+.vct-cta{padding:16px;text-align:center}\
+.vct-cta a{display:block;padding:16px;border-radius:12px;font-weight:800;font-size:17px;text-decoration:none}\
+.vct-cta .p{background:#f5c542;color:#1c1c1c;box-shadow:0 3px 0 rgba(0,0,0,.2)}\
+.vct-cta .s{margin-top:10px;padding:13px;border:2px solid #166534;color:#166534;font-weight:700}';
+  var st = document.createElement('style');
+  st.textContent = css;
+  document.head.appendChild(st);
+
+  function burger() {
+    var h = document.querySelector('header'), n = document.getElementById('nav');
+    if (!h || !n || document.getElementById('vct-burger')) return;
+    var b = document.createElement('button');
+    b.id = 'vct-burger';
+    b.setAttribute('aria-label', 'Menu');
+    b.innerHTML = '<span></span><span></span><span></span>';
+    h.style.display = h.style.display || 'flex';
+    h.style.alignItems = 'center';
+    h.appendChild(b);
+    function toggle(o) {
+      var open = (typeof o === 'boolean') ? o : !n.classList.contains('vct-open');
+      n.classList.toggle('vct-open', open);
+      b.classList.toggle('x', open);
+    }
+    b.addEventListener('click', function () { toggle(); });
+    n.addEventListener('click', function (e) {
+      if (e.target.closest('a,button')) toggle(false);
+    });
+  }
+
+  function cta() {
+    var acc = document.getElementById('accueil');
+    if (!acc || document.getElementById('vct-cta')) return;
+    var d = document.createElement('div');
+    d.id = 'vct-cta';
+    d.className = 'vct-cta';
+    d.innerHTML = '<a class="p" href="vct-communaute.html">Découvrir mon village</a>' +
+      '<a class="s" href="https://wa.me/22890198565?text=Bonjour%2C%20je%20veux%20rejoindre%20la%20communaut%C3%A9%20VCT">Rejoindre la communauté</a>';
+    var ref = acc.querySelector('[id*="banniere"], [class*="banniere"], .hero');
+    if (ref && ref.parentNode) ref.parentNode.insertBefore(d, ref.nextSibling);
+    else acc.insertBefore(d, acc.firstChild);
+  }
+
+  function run() { burger(); cta(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+  else run();
+  setTimeout(run, 800);
+  setTimeout(run, 2000);
+})();
