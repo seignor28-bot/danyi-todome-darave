@@ -12,3 +12,15 @@ footer, .footer, .pied {
 }
 footer a, .footer a { color: #1f5c2e !important; }
 section, .section, .bloc, .carte, .card { background-color: #ffffff; }
+/* Renfort en-tête et menu du haut */
+header, .brand, #nav,
+[id*="menu"], [class*="menu"], [class*="burger"],
+[class*="topbar"], [class*="entete"], [class*="navbar"] {
+  background: #ffffff !important;
+  background-image: none !important;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08) !important;
+}
+header, header h1, header span, header a, header button,
+.brand *, #nav a, [class*="menu"] a, [class*="burger"] {
+  color: #1f5c2e !important;
+}
