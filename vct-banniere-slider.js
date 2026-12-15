@@ -1,10 +1,10 @@
 /* VCT - Bannière d'accueil défilante (4 vraies photos, change toutes les 5 secondes) */
 (function () {
   var DIAPOS = [
-    ['images/vct-village-04.webp', 'La rue principale du village', 'Ensemble, connectons nos villages'],
-    ['images/vct-fete-02.webp', 'La foule réunie sur la crête pour la fête', 'Tout un village réuni pour la fête'],
-    ['images/vct-fete-03.webp', 'Vue d\'ensemble de la fête du village', 'Nos traditions, notre fierté'],
-    ['images/vct-fete-01.webp', 'Les collines autour du village', 'Nos racines, notre avenir']
+    ['vct-village-04.webp', 'La rue principale du village', 'Ensemble, connectons nos villages'],
+    ['vct-fete-02.webp', 'La foule réunie sur la crête pour la fête', 'Tout un village réuni pour la fête'],
+    ['vct-fete-03.webp', 'Vue d\'ensemble de la fête du village', 'Nos traditions, notre fierté'],
+    ['vct-fete-01.webp', 'Les collines autour du village', 'Nos racines, notre avenir']
   ];
   function init() {
     if (document.getElementById('vct-banniere')) return;
