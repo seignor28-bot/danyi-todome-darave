@@ -13,6 +13,7 @@
       '<div style=\"margin-top:12px\"><a href=\"vct-agenda.html\" style=\"display:inline-block;background:#fff;color:#143d26;font-weight:bold;text-decoration:none;padding:12px 20px;border-radius:8px\">Agenda du village</a></div>' +
       '<div style=\"margin-top:12px\"><a href=\"vct-avis.html\" style=\"display:inline-block;background:#fff;color:#143d26;font-weight:bold;text-decoration:none;padding:12px 20px;border-radius:8px\">Notes et avis</a></div>' +
       '<div style=\"margin-top:12px\"><a href=\"vct-faq.html\" style=\"display:inline-block;background:#fff;color:#143d26;font-weight:bold;text-decoration:none;padding:12px 20px;border-radius:8px\">Questions fréquentes</a></div>' +
+      '<div style=\"margin-top:12px\"><a href=\"vct-conseil.html\" style=\"display:inline-block;background:#fff;color:#143d26;font-weight:bold;text-decoration:none;padding:12px 20px;border-radius:8px\">Conseil aux PME</a></div>' +
       '</div>';
     var pied = document.querySelector("footer");
     if (pied && pied.parentNode) {
