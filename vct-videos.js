@@ -1,0 +1,83 @@
+/* VCT - section "Le village en images" (3 courtes vidéos) */
+(function () {
+  var VIDEOS = [
+    { v: "vct-video-01.mp4", p: "vct-video-01.webp", t: "La rue du village" },
+    { v: "vct-video-02.mp4", p: "vct-video-02.webp", t: "Une promenade au village" },
+    { v: "vct-video-03.mp4", p: "vct-video-03.webp", t: "L'entrée du village" }
+  ];
+
+  function start() {
+    if (document.getElementById("vct-videos")) return;
+
+    var css = document.createElement("style");
+    css.textContent =
+      "#vct-videos{max-width:960px;margin:24px auto;padding:0 14px;font-family:inherit}" +
+      "#vct-videos h2{font-size:1.3rem;margin:0 0 12px;text-align:center;color:#222}" +
+      "#vct-videos .vv-grid{display:grid;grid-template-columns:1fr;gap:14px}" +
+      "@media(min-width:700px){#vct-videos .vv-grid{grid-template-columns:repeat(3,1fr)}}" +
+      "#vct-videos figure{margin:0;border-radius:12px;overflow:hidden;background:#111;position:relative}" +
+      "#vct-videos video{width:100%;display:block;aspect-ratio:16/9;object-fit:cover;background:#111}" +
+      "#vct-videos figcaption{position:absolute;left:0;right:0;bottom:0;padding:8px 10px;" +
+      "color:#fff;font-size:.95rem;background:linear-gradient(transparent,rgba(0,0,0,.7))}";
+    document.head.appendChild(css);
+
+    var sec = document.createElement("section");
+    sec.id = "vct-videos";
+    var h = document.createElement("h2");
+    h.textContent = "Le village en images";
+    var grid = document.createElement("div");
+    grid.className = "vv-grid";
+
+    var saver = navigator.connection && navigator.connection.saveData;
+
+    VIDEOS.forEach(function (it) {
+      var fig = document.createElement("figure");
+      var vid = document.createElement("video");
+      vid.muted = true;
+      vid.loop = true;
+      vid.playsInline = true;
+      vid.setAttribute("playsinline", "");
+      vid.setAttribute("muted", "");
+      vid.preload = "none";
+      vid.poster = it.p;
+      vid.src = it.v;
+      var cap = document.createElement("figcaption");
+      cap.textContent = it.t;
+      fig.appendChild(vid);
+      fig.appendChild(cap);
+      grid.appendChild(fig);
+
+      // Toucher la vidéo = lecture / pause
+      vid.addEventListener("click", function () {
+        if (vid.paused) { vid.play(); } else { vid.pause(); }
+      });
+
+      // Lecture automatique seulement quand la vidéo est visible
+      // (et pas en mode économie de données)
+      if (!saver && "IntersectionObserver" in window) {
+        new IntersectionObserver(function (es) {
+          es.forEach(function (e) {
+            if (e.isIntersecting) { vid.play().catch(function () {}); }
+            else { vid.pause(); }
+          });
+        }, { threshold: 0.5 }).observe(vid);
+      }
+    });
+
+    sec.appendChild(h);
+    sec.appendChild(grid);
+
+    var footer = document.querySelector("footer");
+    if (footer && footer.parentNode) {
+      footer.parentNode.insertBefore(sec, footer);
+    } else {
+      document.body.appendChild(sec);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
+  }
+})();
