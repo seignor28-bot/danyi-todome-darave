@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Tâches du jour</title>
+<style>
+:root{--vf:#14452f;--v:#1f6b3a;--or:#c9a227;--fond:#faf7ee;--t:#1b2a21;--doux:#4d5e54;--rouge:#8a2b2b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--t);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.5;padding-bottom:env(safe-area-inset-bottom,0px)}
+header{background:#fff;color:var(--vf);border-bottom:3px solid var(--or);padding:calc(14px + env(safe-area-inset-top,0px)) 20px 16px}
+header a{color:var(--v);text-decoration:none;font-size:15px;font-weight:600}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:25px;line-height:1.2;margin:8px 0 4px}
+header p{margin:0;color:var(--doux);font-size:15px}
+main{max-width:42em;margin:0 auto;padding:18px 16px 30px}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input{width:100%;padding:11px;border:1px solid #b9c9bd;border-radius:6px;font-size:16px;font-family:inherit;color:var(--t);background:#fff}
+button{font-family:inherit;font-size:15px;font-weight:700;border-radius:6px;padding:11px 14px;border:2px solid var(--v);background:var(--v);color:#fff;margin:6px 6px 0 0}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.boite{background:#fff;border-left:5px solid var(--or);padding:14px 16px;margin:0 0 16px}
+.erreur{display:none;border-left:5px solid var(--rouge);background:#fff;color:#7a1f1f;padding:10px 14px;margin:0 0 14px}
+#total{font-weight:700;font-size:18px;margin:4px 0 14px}
+a.ligne{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;color:var(--t);text-decoration:none;border:1px solid #e3dccb;border-left:6px solid var(--or);border-radius:10px;padding:14px 16px;margin:0 0 10px;min-height:64px}
+a.ligne:active{background:#f4eed8}
+.nom{font-weight:700;font-size:17px}
+.desc{display:block;font-size:14px;color:var(--doux)}
+.nb{flex:0 0 auto;min-width:44px;text-align:center;font-weight:700;font-size:18px;border-radius:22px;padding:6px 12px;background:#eef2ee;color:var(--vf)}
+.nb.plein{background:var(--rouge);color:#fff}
+</style>
+</head>
+<body>
+<header>
+<a href="vct-admin.html">← Espace administrateur</a>
+<h1>Tâches du jour</h1>
+<p>Ce qui attend votre validation</p>
+</header>
+<main>
+<p class="erreur" id="erreur" role="alert"></p>
+<div id="connexion" class="boite">
+<label for="email">Adresse e-mail</label>
+<input id="email" type="email" autocomplete="username">
+<label for="mdp">Mot de passe</label>
+<input id="mdp" type="password" autocomplete="current-password">
+<button type="button" id="btnConnexion">Se connecter</button>
+</div>
+<div id="espace" style="display:none">
+<p id="total">Chargement…</p>
+<div id="liste"></div>
+<p><button type="button" id="btnActualiser">Actualiser</button> <button type="button" id="btnSortie">Se déconnecter</button></p>
+</div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyAQDquVqKsi0ZlE5_ZpDd_OOj36JxqlMLk",
+  authDomain: "danyi-todome-darave.firebaseapp.com",
+  projectId: "danyi-todome-darave",
+  storageBucket: "danyi-todome-darave.firebasestorage.app",
+  messagingSenderId: "67769445358",
+  appId: "1:67769445358:web:634e48fc3af89dd56abcff"
+});
+var auth = firebase.auth();
+var db = firebase.firestore();
+var TACHES = [
+  {nom:"Petites annonces", desc:"Annonces à valider", col:"live_annonces", lien:"vct-petites-annonces-admin.html"},
+  {nom:"Agenda du village", desc:"Événements à valider", col:"live_agenda", lien:"vct-agenda-admin.html"},
+  {nom:"Notes et avis", desc:"Avis à valider", col:"notes_avis", lien:"vct-avis-admin.html"},
+  {nom:"Propositions de nouvelles", desc:"Nouvelles des correspondants", col:"live_propositions", lien:"vct-live-propositions-admin.html"},
+  {nom:"Mémoire de nos ancêtres", desc:"Fiches de familles à valider", col:"memoire_propositions", lien:"vct-memoire-admin.html"}
+];
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function erreur(t){var e=$("erreur");e.textContent=t||"";e.style.display=t?"block":"none"}
+function charger(){
+  erreur("");
+  $("total").textContent="Chargement…";
+  var requetes=TACHES.map(function(t){
+    return db.collection(t.col).where("statut","==","en_attente").get()
+      .then(function(s){return s.size})
+      .catch(function(){return null});
+  });
+  Promise.all(requetes).then(function(res){
+    var total=0,illisible=false,h="";
+    TACHES.forEach(function(t,i){
+      var n=res[i];
+      if(n===null)illisible=true;else total+=n;
+      var txt=n===null?"?":String(n);
+      var cl=(n&&n>0)?"nb plein":"nb";
+      h+='<a class="ligne" href="'+esc(t.lien)+'"><span><span class="nom">'+esc(t.nom)+'</span><span class="desc">'+esc(t.desc)+'</span></span><span class="'+cl+'">'+txt+'</span></a>';
+    });
+    $("liste").innerHTML=h;
+    $("total").textContent=total===0?"Rien en attente 👍":total+" élément(s) en attente";
+    if(illisible)erreur("Un compteur n’a pas pu être lu (affiché « ? »). Ouvrez la rubrique concernée pour vérifier.");
+  });
+}
+auth.onAuthStateChanged(function(u){
+  $("connexion").style.display=u?"none":"block";
+  $("espace").style.display=u?"block":"none";
+  if(u)charger();
+});
+$("btnConnexion").addEventListener("click",function(){
+  erreur("");
+  auth.signInWithEmailAndPassword($("email").value.trim(),$("mdp").value).catch(function(){erreur("Connexion impossible. Vérifiez l’e-mail et le mot de passe.")});
+});
+$("btnActualiser").addEventListener("click",charger);
+$("btnSortie").addEventListener("click",function(){auth.signOut()});
+</script>
+</body>
+</html>
