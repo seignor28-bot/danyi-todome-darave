@@ -67,11 +67,17 @@
     sec.appendChild(h);
     sec.appendChild(grid);
 
-    var footer = document.querySelector("footer");
-    if (footer && footer.parentNode) {
-      footer.parentNode.insertBefore(sec, footer);
+    // Juste après la bannière d'accueil (visible sur l'accueil)
+    var hero = document.querySelector(".hero");
+    if (hero && hero.parentNode) {
+      hero.parentNode.insertBefore(sec, hero.nextSibling);
     } else {
-      document.body.appendChild(sec);
+      var footer = document.querySelector("footer");
+      if (footer && footer.parentNode) {
+        footer.parentNode.insertBefore(sec, footer);
+      } else {
+        document.body.appendChild(sec);
+      }
     }
   }
 
