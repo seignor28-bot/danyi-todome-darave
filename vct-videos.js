@@ -79,6 +79,25 @@
         document.body.appendChild(sec);
       }
     }
+
+    // Si la section est dans une partie cachée, la placer sous l'en-tête
+    setTimeout(function () {
+      if (sec.offsetParent === null) {
+        var hd = document.querySelector("header");
+        if (hd && hd.parentNode) {
+          hd.parentNode.insertBefore(sec, hd.nextSibling);
+        } else {
+          document.body.insertBefore(sec, document.body.firstChild);
+        }
+      }
+      if (location.search.indexOf("debug") > -1) {
+        var b = document.createElement("div");
+        b.textContent = "Vidéos VCT chargées";
+        b.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:99999;background:#000;color:#fff;padding:6px 10px;border-radius:8px;font:14px sans-serif";
+        document.body.appendChild(b);
+        setTimeout(function () { b.remove(); }, 8000);
+      }
+    }, 600);
   }
 
   if (document.readyState === "loading") {
