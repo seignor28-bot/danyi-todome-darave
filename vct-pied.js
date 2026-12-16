@@ -118,6 +118,24 @@
     }
   }
 
+  // Ajoute le lien « Conseil aux PME » juste après « Mentions légales »
+  function ajouterLienConseil() {
+    if (document.getElementById("vct-lien-conseil")) return;
+    var liens = document.querySelectorAll("a");
+    var ref = null;
+    for (var i = 0; i < liens.length; i++) {
+      if ((liens[i].textContent || "").trim() === "Mentions légales") ref = liens[i];
+    }
+    if (!ref || !ref.parentNode) return;
+    var a = ref.cloneNode(false);
+    a.id = "vct-lien-conseil";
+    a.setAttribute("href", "vct-conseil.html");
+    a.removeAttribute("target");
+    a.textContent = "Conseil aux PME";
+    ref.parentNode.insertBefore(document.createTextNode(" "), ref.nextSibling);
+    ref.parentNode.insertBefore(a, ref.nextSibling.nextSibling);
+  }
+
   var enCours = false;
   function tout() {
     if (enCours) return;
@@ -125,6 +143,7 @@
     try {
       corriger();
       nettoyerPied();
+      ajouterLienConseil();
     } catch (err) {}
     enCours = false;
   }
