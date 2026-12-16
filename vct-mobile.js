@@ -64,3 +64,4 @@
   setTimeout(run, 800);
   setTimeout(run, 2000);
 })();
+var vs=document.createElement('script');vs.src='vct-videos.js?v='+Date.now();document.head.appendChild(vs);
