@@ -11,7 +11,7 @@
 
     var css = document.createElement("style");
     css.textContent =
-      "#vct-videos{max-width:960px;margin:24px auto;padding:0 14px;font-family:inherit}" +
+      "#vct-videos{display:block!important;visibility:visible!important;opacity:1!important;height:auto!important;max-width:960px;margin:24px auto;padding:0 14px;font-family:inherit}" +
       "#vct-videos h2{font-size:1.3rem;margin:0 0 12px;text-align:center;color:#222}" +
       "#vct-videos .vv-grid{display:grid;grid-template-columns:1fr;gap:14px}" +
       "@media(min-width:700px){#vct-videos .vv-grid{grid-template-columns:repeat(3,1fr)}}" +
@@ -21,7 +21,7 @@
       "color:#fff;font-size:.95rem;background:linear-gradient(transparent,rgba(0,0,0,.7))}";
     document.head.appendChild(css);
 
-    var sec = document.createElement("section");
+    var sec = document.createElement("div");
     sec.id = "vct-videos";
     var h = document.createElement("h2");
     h.textContent = "Le village en images";
