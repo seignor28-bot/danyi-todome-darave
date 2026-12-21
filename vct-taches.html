@@ -65,6 +65,7 @@ firebase.initializeApp({
 var auth = firebase.auth();
 var db = firebase.firestore();
 var TACHES = [
+  {nom:"Enrôlements", desc:"Habitants à valider", col:"enrolements", lien:"admin.html", nonValides:true},
   {nom:"Petites annonces", desc:"Annonces à valider", col:"live_annonces", lien:"vct-petites-annonces-admin.html"},
   {nom:"Agenda du village", desc:"Événements à valider", col:"live_agenda", lien:"vct-agenda-admin.html"},
   {nom:"Notes et avis", desc:"Avis à valider", col:"notes_avis", lien:"vct-avis-admin.html"},
@@ -74,13 +75,19 @@ var TACHES = [
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function erreur(t){var e=$("erreur");e.textContent=t||"";e.style.display=t?"block":"none"}
+function compter(t){
+  if(t.nonValides){
+    return db.collection(t.col).get().then(function(s){
+      return s.docs.filter(function(d){return d.data().statut!=="valide"}).length;
+    });
+  }
+  return db.collection(t.col).where("statut","==","en_attente").get().then(function(s){return s.size});
+}
 function charger(){
   erreur("");
   $("total").textContent="Chargement…";
   var requetes=TACHES.map(function(t){
-    return db.collection(t.col).where("statut","==","en_attente").get()
-      .then(function(s){return s.size})
-      .catch(function(){return null});
+    return compter(t).catch(function(){return null});
   });
   Promise.all(requetes).then(function(res){
     var total=0,illisible=false,h="";
@@ -92,7 +99,7 @@ function charger(){
       h+='<a class="ligne" href="'+esc(t.lien)+'"><span><span class="nom">'+esc(t.nom)+'</span><span class="desc">'+esc(t.desc)+'</span></span><span class="'+cl+'">'+txt+'</span></a>';
     });
     $("liste").innerHTML=h;
-    $("total").textContent=total===0?"Rien en attente 👍":total+" élément(s) en attente";
+    $("total").textContent=total===0?(illisible?"Total incomplet":"Rien en attente 👍"):total+" élément(s) en attente";
     if(illisible)erreur("Un compteur n’a pas pu être lu (affiché « ? »). Ouvrez la rubrique concernée pour vérifier.");
   });
 }
