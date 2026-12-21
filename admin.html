@@ -79,15 +79,18 @@ $("sH").textContent=D.filter(function(p){return p.sexe=="Homme"}).length;
 $("sF").textContent=D.filter(function(p){return p.sexe=="Femme"}).length;
 $("sE").textContent=D.filter(function(p){var a=age(p.naissance);return a!==null&&a<18}).length;
 $("parQ").innerHTML=barres(compte("quartier"));$("parT").innerHTML=barres(compte("type"))}
+function numero(t){var n=String(t||"").replace(/\D/g,"");if(n.length===8)n="228"+n;return n}
+function msgValide(p){
+return "Bonjour "+(p.prenoms||"")+" "+(p.nom||"")+", votre inscription à Village Connect Togo (Danyi Todomé Daravé) est validée ✅. Code de votre carte d'habitant : "+(p.code||"")+". Conservez-le bien. Merci et bienvenue ! https://is.gd/vctdanyi"}
 function liste(){
 var q=$("rech").value.toLowerCase(),h="";
 D.forEach(function(p,i){
 var t=(p.nom+" "+p.prenoms+" "+p.quartier+" "+p.pays+" "+p.ville+" "+p.code).toLowerCase();
 if(t.indexOf(q)<0)return;
-var tel=String(p.tel||"").replace(/\D/g,"");
+var lien="https://wa.me/"+numero(p.tel)+(p.statut=="valide"?"?text="+encodeURIComponent(msgValide(p)):"");
 h+='<div class="row"><b>'+esc(p.nom)+" "+esc(p.prenoms)+'</b> <span class="'+(p.statut=="valide"?"ok":"")+'">'+(p.statut=="valide"?"✔ validé":"en attente")+'</span>'
 +'<small>'+esc(p.code)+" · "+esc(p.quartier)+" · "+esc(p.type)+'</small><small>'+esc(p.profession)+" · "+esc(p.ville)+", "+esc(p.pays)+'</small>'
-+'<div class="act"><a class="w" href="https://wa.me/'+tel+'" target="_blank">WhatsApp</a>'
++'<div class="act"><a class="w" href="'+esc(lien)+'" target="_blank" rel="noopener">'+(p.statut=="valide"?"Prévenir (WhatsApp)":"WhatsApp")+'</a>'
 +(p.statut=="valide"?'':'<button onclick="valider('+i+')">Valider</button>')
 +'<button class="d" onclick="suppr('+i+')">Supprimer</button></div></div>'});
 $("liste").innerHTML=h||"<p>Aucune fiche.</p>"}
