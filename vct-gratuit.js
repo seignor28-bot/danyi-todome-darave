@@ -1,7 +1,11 @@
-/* VCT - Annonces gratuites pour le moment
-   Pour remettre les prix : retirer la ligne <script src="vct-gratuit.js" defer></script> de vct-annonces.html */
+/* VCT - Annonces gratuites jusqu'au 31 décembre 2026
+   Après cette date, ce script s'arrête tout seul et les prix réapparaissent.
+   Pour remettre les prix plus tôt : retirer la ligne <script src="vct-gratuit.js" defer></script> de vct-annonces.html */
 (function () {
   'use strict';
+
+  // Fin de la gratuité : le 1er janvier 2027 à 00h00, les prix reviennent
+  if (new Date() >= new Date(2027, 0, 1)) return;
 
   var PRIX = /(\d[\d\s.\u00a0\u202f]*\s*(?:FCFA|F\s?CFA|CFA))/gi;
   var PAIEMENT = /paiement[^.<]*Mobile Money[^.<]*/i;
@@ -23,7 +27,7 @@
     if (document.querySelector('.vct-gratuit-bandeau')) return;
     var b = document.createElement('div');
     b.className = 'vct-gratuit-bandeau';
-    b.textContent = 'Publicités, avis et communiqués : GRATUITS pour le moment. Aucun paiement demandé.';
+    b.textContent = 'Publicités, avis et communiqués : GRATUITS jusqu’au 31 décembre 2026. Aucun paiement demandé.';
     var cible = document.querySelector('main h1, main h2, h1, h2');
     if (cible && cible.parentNode) {
       cible.parentNode.insertBefore(b, cible.nextSibling);
@@ -51,7 +55,7 @@
 
       // Phrase de paiement Mobile Money
       if (PAIEMENT.test(txt)) {
-        n.nodeValue = txt.replace(PAIEMENT, 'aucun paiement demandé pour le moment');
+        n.nodeValue = txt.replace(PAIEMENT, 'aucun paiement demandé jusqu’au 31 décembre 2026');
         return;
       }
 
@@ -76,7 +80,7 @@
       p.replaceChild(frag, n);
     });
 
-    // Une seule mention « Gratuit pour le moment » par ligne de tableau ou carte
+    // Une seule mention « Gratuit jusqu'au 31 décembre » par ligne de tableau ou carte
     var lignes = document.querySelectorAll('tr, .carte, .card, li');
     lignes.forEach(function (l) {
       if (l.querySelector('.vct-gratuit-badge')) return;
@@ -85,7 +89,7 @@
       if (!dernierPrix.length) return;
       var badge = document.createElement('span');
       badge.className = 'vct-gratuit-badge';
-      badge.textContent = 'Gratuit pour le moment';
+      badge.textContent = 'Gratuit jusqu’au 31 déc.';
       var last = dernierPrix[dernierPrix.length - 1];
       last.parentNode.insertBefore(badge, last.nextSibling);
     });
