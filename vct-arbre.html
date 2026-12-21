@@ -6,72 +6,86 @@
 <title>Les familles – VCT Mémoire de nos ancêtres</title>
 <meta name="description" content="Les familles et les ancêtres de Danyi Todomé Daravé. Les identités sont protégées et accessibles sur demande validée.">
 <style>
-:root{--vf:#14452f;--v:#1f6b3a;--or:#c9a227;--fond:#f3f7f3;--t:#1b2a21;--doux:#4d5e54}
+:root{--vf:#0f3a27;--v:#1f6b3a;--v2:#2e8a50;--or:#c9a227;--or2:#e9d9a0;--fond:#f6f3e8;--t:#1b2a21;--doux:#55655b;--m:#e8f3ec;--f:#fbf1d2}
 *{box-sizing:border-box}
 body{margin:0;background:var(--fond);color:var(--t);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
-header{background:var(--vf);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 20px}
-header a{color:#e9d9a0;text-decoration:none;font-size:15px}
-h1{font-family:Georgia,"Times New Roman",serif;font-size:27px;line-height:1.2;margin:10px 0 6px}
-header p{margin:0;color:#e4efe7}
+header{background:linear-gradient(160deg,var(--vf) 0%,var(--v) 100%);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 34px;border-bottom:4px solid var(--or);border-radius:0 0 26px 26px;text-align:center}
+header a{color:var(--or2);text-decoration:none;font-size:15px;display:block;text-align:left}
+.logo{width:64px;height:64px;object-fit:contain;margin:12px auto 0;display:block;background:#fff;border-radius:50%;padding:6px;border:2px solid var(--or)}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:30px;line-height:1.15;margin:10px 0 6px}
+header p{margin:0;color:#dcebe1;font-size:15px}
+.filet{width:70px;height:3px;background:var(--or);margin:12px auto 0;border-radius:3px}
 main{max-width:42em;margin:0 auto;padding:18px 16px}
 label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
-input,select,textarea{width:100%;padding:12px;border:1px solid #b9c9bd;border-radius:8px;font-size:16px;font-family:inherit;background:#fff;color:var(--t)}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbd6cd;border-radius:12px;font-size:16px;font-family:inherit;background:#fff;color:var(--t)}
 textarea{min-height:70px}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
-#compte{font-weight:600;margin:14px 0 0}
-.avis-prive{background:#fff;border-left:5px solid var(--or);padding:12px 14px;margin:0 0 14px;font-size:15px}
-.famille{margin:18px 0 0}
-.famille h2{font-family:Georgia,"Times New Roman",serif;font-size:22px;color:var(--vf);margin:0 0 2px}
-.quartier{font-size:14px;color:var(--doux);margin:0 0 8px}
-.personne{background:#fff;border-left:5px solid var(--v);padding:12px 14px;margin:0 0 10px;border-radius:0 8px 8px 0}
-.personne h3{font-size:18px;margin:0 0 2px}
-.dates{color:var(--doux);margin:0 0 4px;font-size:15px}
+.avis-prive{background:#fff;border-left:5px solid var(--or);padding:12px 14px;margin:0 0 14px;font-size:15px;border-radius:0 12px 12px 0;box-shadow:0 1px 4px rgba(15,58,39,.08)}
+.outils{background:#fff;border-radius:16px;padding:6px 14px 14px;box-shadow:0 2px 8px rgba(15,58,39,.1);margin-bottom:6px}
+#compte{display:inline-block;background:var(--vf);color:var(--or2);font-weight:700;font-size:14px;border-radius:20px;padding:4px 14px;margin:14px 0 0}
+#compte:empty{display:none}
+.famille{margin:22px 0 0}
+.famille h2{font-family:Georgia,"Times New Roman",serif;font-size:23px;color:var(--vf);margin:0 0 2px;padding-bottom:6px;border-bottom:3px solid var(--or);display:inline-block}
+.quartier{font-size:14px;color:var(--doux);margin:6px 0 10px}
+.personne{background:#fff;padding:14px;margin:0 0 12px;border-radius:16px;border:1px solid #e3dccb;box-shadow:0 2px 8px rgba(15,58,39,.08);position:relative}
+.tete{display:flex;align-items:center;gap:12px}
+.avatar{flex:0 0 48px;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;color:#fff;background:var(--v);border:3px solid var(--or2)}
+.avatar.f{background:#b8860b}
+.avatar.i{background:#7a857e}
+.personne h3{font-size:17px;margin:0;word-break:break-all}
+.dates{color:var(--doux);margin:2px 0 0;font-size:14px}
 .ligne{margin:2px 0;font-size:15px}
-.vide{background:#fff;border-left:5px solid var(--or);padding:14px 16px;margin:16px 0}
-.bouton{display:inline-block;background:var(--v);color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:600;font-size:16px;border:0;cursor:pointer;font-family:inherit}
-.bouton-arbre{background:#fff;color:var(--vf);border:2px solid var(--v);padding:9px 14px;font-size:15px;margin:10px 8px 0 0}
-.erreur{border-left:5px solid #b3261e;background:#fff;color:#8a2b2b;padding:14px 16px;margin:16px 0}
+.vide{background:#fff;border-left:5px solid var(--or);padding:14px 16px;margin:16px 0;border-radius:0 12px 12px 0}
+.bouton{display:inline-block;background:var(--v);color:#fff;padding:12px 18px;border-radius:24px;text-decoration:none;font-weight:700;font-size:16px;border:0;cursor:pointer;font-family:inherit}
+.bouton-arbre{background:#fff;color:var(--vf);border:2px solid var(--v);padding:9px 16px;font-size:15px;margin:12px 8px 0 0}
+.bouton-arbre[aria-expanded="true"]{background:var(--v);color:#fff}
+.erreur{border-left:5px solid #b3261e;background:#fff;color:#8a2b2b;padding:14px 16px;margin:16px 0;border-radius:0 12px 12px 0}
 .zone{margin-top:12px;border-top:1px dashed #b9c9bd;padding-top:12px}
-.identite{background:#f5ecc7;border-left:4px solid var(--or);padding:10px 12px;margin:8px 0}
+.identite{background:var(--f);border-left:4px solid var(--or);padding:10px 12px;margin:8px 0;border-radius:0 12px 12px 0}
 .identite h4{margin:0 0 4px;font-family:Georgia,"Times New Roman",serif;font-size:18px;color:var(--vf)}
 .case{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-weight:400;font-size:15px}
 .case input{width:22px;height:22px;flex:0 0 22px;margin:2px 0 0}
 .hp{position:absolute;left:-9999px}
-.ok{background:var(--vf);color:#fff;padding:12px 14px;margin:8px 0}
+.ok{background:var(--vf);color:#fff;padding:12px 14px;margin:8px 0;border-radius:12px}
 .ok .code2{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:18px;color:#f1e3ae}
 .arbre-defile{overflow-x:auto;max-width:100%;padding-bottom:8px}
 .arb-rang{display:flex;justify-content:center;gap:10px;min-width:max-content;margin:0 auto}
-.arb-lien{width:2px;height:18px;background:var(--or);margin:0 auto}
-.arb-boite{background:#fff;border:2px solid var(--v);border-radius:8px;padding:8px 10px;width:150px;text-align:center}
-.arb-moi{background:var(--vf);border-color:var(--or);color:#fff}
+.arb-lien{width:3px;height:22px;background:var(--or);margin:0 auto;border-radius:2px}
+.arb-boite{background:var(--m);border:2px solid var(--v2);border-radius:14px;padding:8px 10px;width:152px;text-align:center;box-shadow:0 1px 4px rgba(15,58,39,.12)}
+.arb-boite.arb-f{background:var(--f);border-color:var(--or)}
+.arb-moi{background:linear-gradient(160deg,var(--vf),var(--v));border-color:var(--or);color:#fff}
 .arb-moi .arb-role,.arb-moi .arb-dates{color:#e4efe7}
-.arb-role{font-size:13px;color:var(--doux);margin:0 0 2px}
+.arb-role{font-size:13px;color:var(--doux);margin:0 0 2px;font-weight:600}
 .arb-nom{font-weight:700;font-size:14px;line-height:1.3;word-wrap:break-word}
 .arb-dates{font-size:13px;color:var(--doux)}
-.arb-vide{border-style:dashed;border-color:var(--or)}
+.arb-vide{background:#fff;border-style:dashed;border-color:var(--or)}
 .arb-alerte{font-size:12px;color:#8a2b2b;margin-top:4px}
 .arb-note-lien{font-size:12px;color:var(--doux);margin-top:4px}
 .arb-moi .arb-alerte{color:#f5ecc7}
 .arb-note{font-size:13px;color:var(--doux);text-align:center;margin:0;padding:6px 0}
 .arb-titre{font-family:Georgia,"Times New Roman",serif;font-size:17px;font-weight:700;color:var(--vf);text-align:center;margin:16px 0 6px;border-top:1px dashed #b9c9bd;padding-top:12px}
 .arb-photo{display:block;width:84px;height:84px;object-fit:cover;border-radius:50%;border:2px solid var(--or);margin:4px 0 6px}
-footer{max-width:42em;margin:0 auto;padding:14px 20px 30px;font-size:14px;color:var(--doux)}
-footer a{color:var(--v)}
+footer{max-width:42em;margin:0 auto;padding:14px 20px 30px;font-size:14px;color:var(--doux);text-align:center}
+footer a{color:var(--v);font-weight:600}
 </style>
 </head>
 <body>
 <header>
   <a href="vct-memoire.html">← Retour à la page Mémoire</a>
+  <img class="logo" src="vct-sigle.webp" alt="" onerror="this.style.display='none'">
   <h1>Les familles</h1>
-  <p>Fiches publiées avec l’accord des familles.</p>
+  <p>Mémoire de nos ancêtres · fiches publiées avec l’accord des familles</p>
+  <div class="filet"></div>
 </header>
 
 <main>
-  <p class="avis-prive">Les identités sont protégées. Cette page montre la famille, le quartier et la forme de l’arbre. Pour voir une identité, faites une demande : elle est examinée puis validée par VILLAGE CONNECT TOGO.</p>
-  <label for="quartier">Quartier</label>
-  <select id="quartier"><option value="">Tous les quartiers</option></select>
-  <label for="recherche">Chercher une famille ou un numéro de fiche</label>
-  <input id="recherche" type="search" maxlength="60" autocomplete="off">
+  <p class="avis-prive">🔒 Les identités sont protégées. Cette page montre la famille, le quartier et la forme de l’arbre. Pour voir une identité, faites une demande : elle est examinée puis validée par VILLAGE CONNECT TOGO.</p>
+  <div class="outils">
+    <label for="quartier">Quartier</label>
+    <select id="quartier"><option value="">Tous les quartiers</option></select>
+    <label for="recherche">Chercher une famille ou un numéro de fiche</label>
+    <input id="recherche" type="search" maxlength="60" autocomplete="off" placeholder="Ex. nom de famille">
+  </div>
   <p id="compte"></p>
   <div id="liste">Chargement...</div>
 </main>
@@ -355,7 +369,7 @@ function noteLien(l){
   return l === "incertain" ? "Lien incertain" : (l === "conteste" ? "Lien contesté" : "");
 }
 function boite(titre, p, sansFiche, cls, note){
-  var b = el("div", "arb-boite" + (cls ? " " + cls : ""));
+  var b = el("div", "arb-boite" + (cls ? " " + cls : "") + (p && p.sexe === "F" ? " arb-f" : ""));
   b.appendChild(el("div", "arb-role", titre));
   if (p){
     b.appendChild(el("div", "arb-nom", p.code));
@@ -444,20 +458,25 @@ function remplirQuartiers(){
 }
 function carte(p){
   var c = el("div", "personne");
-  c.appendChild(el("h3", "", "Fiche " + p.code));
-  c.appendChild(el("p", "dates", qui(p) + (p.quartier ? " · quartier " + p.quartier : "")));
+  var tete = el("div", "tete");
+  tete.appendChild(el("div", "avatar" + (p.sexe === "F" ? " f" : (p.sexe === "M" ? "" : " i")), p.sexe === "F" ? "F" : (p.sexe === "M" ? "H" : "?")));
+  var texte = el("div", "");
+  texte.appendChild(el("h3", "", "Fiche " + p.code));
+  texte.appendChild(el("p", "dates", qui(p) + (p.quartier ? " · quartier " + p.quartier : "")));
+  tete.appendChild(texte);
+  c.appendChild(tete);
 
   var zoneArbre = el("div", "");
   var zoneId = el("div", "zone");
   zoneId.style.display = "none";
 
-  var bArbre = el("button", "bouton bouton-arbre", "Voir l’arbre");
+  var bArbre = el("button", "bouton bouton-arbre", "🌳 Voir l’arbre");
   bArbre.type = "button";
   bArbre.setAttribute("aria-expanded", "false");
   bArbre.onclick = function(){
     if (zoneArbre.firstChild){
       zoneArbre.textContent = "";
-      bArbre.textContent = "Voir l’arbre";
+      bArbre.textContent = "🌳 Voir l’arbre";
       bArbre.setAttribute("aria-expanded", "false");
     } else {
       zoneArbre.appendChild(dessinerArbre(p));
@@ -465,7 +484,7 @@ function carte(p){
       bArbre.setAttribute("aria-expanded", "true");
     }
   };
-  var bId = el("button", "bouton bouton-arbre", "Identité : demander l’accès");
+  var bId = el("button", "bouton bouton-arbre", "🔒 Identité : demander l’accès");
   bId.type = "button";
   bId.setAttribute("aria-expanded", "false");
   bId.onclick = function(){
