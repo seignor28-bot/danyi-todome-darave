@@ -65,3 +65,4 @@
   setTimeout(run, 2000);
 })();
 var vs=document.createElement('script');vs.src='vct-videos.js?v='+Date.now();document.head.appendChild(vs);
+;(function(){if(document.getElementById('vct-pub'))return;var a=document.createElement('a');a.id='vct-pub';a.href='vct-publicite.html';a.textContent='📢 Publicité : faites connaître votre activité';a.style.cssText='display:block;margin:16px;padding:14px;text-align:center;background:#0b5d2a;color:#fff;border-radius:30px;font-weight:bold;text-decoration:none';var f=document.querySelector('footer');if(f)f.parentNode.insertBefore(a,f);else document.body.appendChild(a);})();
