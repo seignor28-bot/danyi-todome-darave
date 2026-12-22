@@ -82,6 +82,14 @@ document.getElementById('ok').onclick = function () {
   a.download = 'badge-vct-' + n + '.png'; a.href = c.toDataURL('image/png');
   document.body.appendChild(a); a.click(); a.remove();
 };
+function simple(t) { return t.toLowerCase().replace(/[^a-z]/g, ''); }
+var recu = new URLSearchParams(location.hash.slice(1));
+if (recu.get('nom')) document.getElementById('nom').value = recu.get('nom');
+if (recu.get('q')) {
+  Array.prototype.forEach.call(document.getElementById('q').options, function (o) {
+    if (simple(o.value) === simple(recu.get('q'))) document.getElementById('q').value = o.value;
+  });
+}
 dessiner();
 </script>
 </body>
