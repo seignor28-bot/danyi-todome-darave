@@ -49,3 +49,4 @@
     lancer();
   }
 })();
+;(function(){var s=document.createElement('script');s.src='vct-partage.js';document.head.appendChild(s);})();
