@@ -4,67 +4,80 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Badge Pionnier VCT</title>
+<title>Carte de pionnier VCT</title>
 <style>
-body{margin:0;padding:16px;font-family:sans-serif;background:#faf8f2;color:#1f2a22;max-width:480px;margin:auto}
+body{font-family:sans-serif;background:#faf8f2;color:#1f2a22;max-width:480px;margin:auto;padding:16px}
 input,select,button{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;font-size:16px;border-radius:10px;border:1px solid #bbb}
-button{background:#0b5d2a;color:#fff;font-weight:bold;border:0}
-canvas{width:100%;border-radius:14px;margin-top:10px}
+button{background:#0b5d3b;color:#fff;font-weight:bold;border:0}
+canvas{width:100%;margin-top:10px}
 </style>
 </head>
 <body>
-<h1>Badge Pionnier</h1>
+<h1>Carte de pionnier</h1>
 <input id="num" type="number" min="1" max="50" placeholder="Numéro (1 à 50)">
 <input id="nom" maxlength="28" placeholder="Prénom et nom">
 <select id="q"><option>N’Kouvi</option><option>Akpa</option><option>Kossifi</option><option>Nyabi</option><option>Dakoukossi</option><option>Akloboe</option><option>Nouato</option></select>
 <label>Photo (facultative)<input id="photo" type="file" accept="image/*"></label>
-<button id="ok">Télécharger le badge</button>
-<canvas id="c" width="1080" height="1080"></canvas>
+<button id="ok">Télécharger la carte</button>
+<canvas id="c" width="1080" height="681"></canvas>
 <script>
 var c = document.getElementById('c'), x = c.getContext('2d');
+var img = null, logo = new Image();
+var d = new Date(), emise = ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear();
 function val(i) { return document.getElementById(i).value; }
-function ecrire(t, y, taille, couleur) {
-  x.font = 'bold ' + taille + 'px sans-serif'; x.fillStyle = couleur;
-  x.textAlign = 'center'; x.fillText(t, 540, y, 940);
+function ecrire(t, px, py, police, couleur, align, max) {
+  x.font = police; x.fillStyle = couleur; x.textAlign = align || 'left'; x.fillText(t, px, py, max || 940);
+}
+function cadre(px, py, w, h, r) {
+  x.beginPath(); x.moveTo(px + r, py);
+  x.arcTo(px + w, py, px + w, py + h, r); x.arcTo(px + w, py + h, px, py + h, r);
+  x.arcTo(px, py + h, px, py, r); x.arcTo(px, py, px + w, py, r); x.closePath();
 }
 function dessiner() {
-  var n = val('num') ? ('00' + val('num')).slice(-3) : '___';
-  x.fillStyle = '#0b5d2a'; x.fillRect(0, 0, 1080, 1080);
-  x.strokeStyle = '#c9a227'; x.lineWidth = 24; x.strokeRect(36, 36, 1008, 1008);
-  ecrire('VILLAGE CONNECT TOGO', 140, 58, '#fff');
-  ecrire('PIONNIER', 250, 100, '#e8c547');
-  x.save(); x.beginPath(); x.arc(540, 455, 170, 0, 2 * Math.PI); x.clip();
-  if (img) {
-    var m = Math.min(img.width, img.height);
-    x.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 370, 285, 340, 340);
-  } else {
-    x.fillStyle = '#e4dcc3'; x.fillRect(370, 285, 340, 340);
-    ecrire('Photo', 470, 44, '#0b5d2a');
-  }
+  x.clearRect(0, 0, 1080, 681);
+  x.save(); cadre(4, 4, 1072, 673, 44); x.clip();
+  var g = x.createLinearGradient(0, 0, 1080, 681);
+  g.addColorStop(0, '#fffdf6'); g.addColorStop(0.6, '#f7ebc4'); g.addColorStop(1, '#fffaf0');
+  x.fillStyle = g; x.fillRect(0, 0, 1080, 681);
+  x.fillStyle = '#0b5d3b'; x.fillRect(0, 0, 1080, 34);
   x.restore();
-  x.lineWidth = 10; x.beginPath(); x.arc(540, 455, 170, 0, 2 * Math.PI); x.stroke();
-  ecrire('N° ' + n, 720, 80, '#fff');
-  ecrire(val('nom') || 'Votre nom', 800, 62, '#fff');
-  ecrire('Quartier ' + val('q'), 865, 44, '#e8c547');
-  ecrire('Danyi Todomé Daravé', 920, 38, '#fff');
-  ecrire('Ensemble, connectons nos villages', 975, 34, '#e8c547');
-  ecrire('is.gd/vctdanyi', 1020, 30, '#fff');
+  x.strokeStyle = '#c99a2e'; x.lineWidth = 8; cadre(4, 4, 1072, 673, 44); x.stroke();
+
+  ecrire('VILLAGE CONNECT TOGO', 55, 112, 'bold 46px sans-serif', '#2b2108');
+  ecrire('CARTE DE PIONNIER', 55, 158, 'bold 30px sans-serif', '#8a6410');
+  if (logo.complete && logo.naturalWidth) x.drawImage(logo, 925, 60, 105, 105);
+
+  x.save(); cadre(55, 192, 200, 240, 24); x.clip();
+  x.fillStyle = '#f3e6c4'; x.fillRect(55, 192, 200, 240);
+  if (img) {
+    var s = Math.max(200 / img.width, 240 / img.height), w = 200 / s, h = 240 / s;
+    x.drawImage(img, (img.width - w) / 2, (img.height - h) / 2, w, h, 55, 192, 200, 240);
+  } else ecrire('Photo', 155, 325, '36px sans-serif', '#8a6410', 'center');
+  x.restore();
+  x.strokeStyle = '#c99a2e'; x.lineWidth = 6; cadre(55, 192, 200, 240, 24); x.stroke();
+
+  var n = val('num') ? ('000' + val('num')).slice(-4) : '0000';
+  ecrire('VCT ' + d.getFullYear() + ' ' + n, 290, 265, 'bold 58px monospace', '#2b2108', 'left', 740);
+  ecrire('TITULAIRE', 290, 322, '24px sans-serif', '#6b5a2b');
+  ecrire((val('nom') || 'Votre nom').toUpperCase(), 290, 366, 'bold 40px monospace', '#2b2108', 'left', 560);
+  ecrire('Quartier ' + val('q'), 290, 422, '32px sans-serif', '#2b2108', 'left', 540);
+  ecrire('ÉMISE LE', 55, 484, '24px sans-serif', '#6b5a2b');
+  ecrire(emise, 55, 524, 'bold 36px monospace', '#2b2108');
+
+  ecrire('Ensemble, connectons nos villages', 540, 596, 'italic 40px Georgia,serif', '#0b5d3b', 'center');
+  ecrire('Carte communautaire, non officielle · is.gd/vctdanyi', 540, 645, '24px sans-serif', '#6b5a2b', 'center');
   cachet();
 }
 function cachet() {
-  x.save(); x.translate(855, 540); x.rotate(-0.26);
-  x.fillStyle = 'rgba(255,255,255,0.92)';
-  x.beginPath(); x.arc(0, 0, 125, 0, 2 * Math.PI); x.fill();
-  x.strokeStyle = '#b3261e'; x.lineWidth = 8; x.stroke();
-  x.lineWidth = 3; x.beginPath(); x.arc(0, 0, 108, 0, 2 * Math.PI); x.stroke();
-  x.fillStyle = '#b3261e'; x.textAlign = 'center';
-  x.font = 'bold 26px sans-serif'; x.fillText('★ VCT ★', 0, -45);
-  x.font = 'bold 36px sans-serif'; x.fillText('PIONNIER', 0, 8);
-  x.fillText('VALIDÉ', 0, 52);
-  x.font = 'bold 24px sans-serif'; x.fillText('DANYI', 0, 88);
+  x.save(); x.translate(935, 430); x.rotate(-0.26);
+  x.strokeStyle = '#a3261c'; x.lineWidth = 6; x.beginPath(); x.arc(0, 0, 92, 0, 2 * Math.PI); x.stroke();
+  x.lineWidth = 2; x.beginPath(); x.arc(0, 0, 80, 0, 2 * Math.PI); x.stroke();
+  ecrire('★ VCT ★', 0, -30, 'bold 22px sans-serif', '#a3261c', 'center');
+  ecrire('VALIDÉ', 0, 12, 'bold 34px sans-serif', '#a3261c', 'center');
+  ecrire('DANYI', 0, 48, 'bold 22px sans-serif', '#a3261c', 'center');
   x.restore();
 }
-var img = null;
+logo.onload = dessiner; logo.src = 'logo.png';
 document.getElementById('photo').addEventListener('change', function () {
   var f = this.files[0]; if (!f) return;
   var i = new Image();
@@ -73,13 +86,12 @@ document.getElementById('photo').addEventListener('change', function () {
 });
 ['num', 'nom', 'q'].forEach(function (i) { document.getElementById(i).addEventListener('input', dessiner); });
 document.getElementById('ok').onclick = function () {
-  var n = Number(val('num'));
-  var m = document.getElementById('ok');
+  var n = Number(val('num')), m = document.getElementById('ok');
   if (!(n >= 1 && n <= 50) || !val('nom').trim()) { m.textContent = 'Mettez un numéro (1 à 50) et un nom'; return; }
-  m.textContent = 'Télécharger le badge';
+  m.textContent = 'Télécharger la carte';
   dessiner();
   var a = document.createElement('a');
-  a.download = 'badge-vct-' + n + '.png'; a.href = c.toDataURL('image/png');
+  a.download = 'carte-vct-' + n + '.png'; a.href = c.toDataURL('image/png');
   document.body.appendChild(a); a.click(); a.remove();
 };
 function simple(t) { return t.toLowerCase().replace(/[^a-z]/g, ''); }
