@@ -84,3 +84,11 @@ d.style.cssText='max-width:320px;margin:14px auto;border:3px solid #d4a017;borde
 d.innerHTML='<div style="background:#0b5d3b;color:#fff;padding:8px;font-weight:700">VILLAGE CONNECT TOGO</div><div style="padding:10px"><b>Carte de pionnier n° 00</b> (exemple)<br>👤 Ton nom · Ton quartier<br><small>Les 50 premiers reçoivent leur carte après validation. Ce n’est pas un document officiel.</small></div>';
 b.insertAdjacentElement('afterend',d);
 },800);
+;setTimeout(function(){
+var d=document.getElementById('vct-carte');
+if(!d)return;
+d.style.cssText='position:relative;z-index:2;max-width:340px;aspect-ratio:1.586;margin:18px auto;padding:14px;box-sizing:border-box;border:2px solid #e2b93b;border-radius:18px;background:linear-gradient(135deg,#032b20,#0b5d3b 60%,#137a4e);box-shadow:0 12px 26px rgba(3,43,32,.4);color:#fff;font-family:sans-serif;text-align:left;display:flex;flex-direction:column;justify-content:space-between';
+d.innerHTML='<div style="display:flex;align-items:center;gap:8px"><img src="logo.png" alt="" style="width:34px;height:34px;border-radius:8px"><div style="font-weight:800;font-size:13px;letter-spacing:.5px">VILLAGE CONNECT TOGO<br><span style="color:#f5d36b;font-weight:400">Carte de pionnier</span></div></div>'
++'<div style="display:flex;align-items:center;gap:12px"><div style="width:58px;height:68px;border:2px solid #f5d36b;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:30px;background:rgba(255,255,255,.12)">👤</div><div style="font-size:14px;line-height:1.5"><b style="font-size:17px">TON NOM</b><br>Quartier : ton quartier<br><span style="color:#f5d36b;font-weight:800;font-size:20px">N° 00</span></div><div style="margin-left:auto;width:54px;height:54px;border:2px double #ff8a80;color:#ff8a80;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;transform:rotate(-15deg)">VCT</div></div>'
++'<div style="font-size:10px;border-top:1px solid rgba(245,211,107,.5);padding-top:6px">EXEMPLE · Réservée aux 50 premiers · Document non officiel</div>';
+},1500);
