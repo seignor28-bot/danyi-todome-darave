@@ -92,3 +92,14 @@ d.innerHTML='<div style="display:flex;align-items:center;gap:8px"><img src="logo
 +'<div style="display:flex;align-items:center;gap:12px"><div style="width:58px;height:68px;border:2px solid #f5d36b;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:30px;background:rgba(255,255,255,.12)">👤</div><div style="font-size:14px;line-height:1.5"><b style="font-size:17px">TON NOM</b><br>Quartier : ton quartier<br><span style="color:#f5d36b;font-weight:800;font-size:20px">N° 00</span></div><div style="margin-left:auto;width:54px;height:54px;border:2px double #ff8a80;color:#ff8a80;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;transform:rotate(-15deg)">VCT</div></div>'
 +'<div style="font-size:10px;border-top:1px solid rgba(245,211,107,.5);padding-top:6px">EXEMPLE · Réservée aux 50 premiers · Document non officiel</div>';
 },1500);
+;setTimeout(function(){
+var d=document.getElementById('vct-carte');
+if(!d)return;
+d.style.background='linear-gradient(135deg,#fff6d0,#e9bd45 35%,#ffe691 55%,#c48f1c)';
+d.style.color='#2b1d05';
+d.style.borderColor='#8a6410';
+d.style.boxShadow='0 12px 26px rgba(138,100,16,.45)';
+d.querySelectorAll('[style]').forEach(function(e){
+e.setAttribute('style',e.getAttribute('style').replace(/#f5d36b|rgba\(245,211,107,\.5\)/g,'#6b4a08').replace(/#ff8a80/g,'#9b1c14').replace('rgba(255,255,255,.12)','rgba(255,255,255,.45)'));
+});
+},2200);
