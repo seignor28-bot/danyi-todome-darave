@@ -68,3 +68,10 @@ var vs=document.createElement('script');vs.src='vct-videos.js?v='+Date.now();doc
 ;(function(){if(document.getElementById('vct-pub'))return;var a=document.createElement('a');a.id='vct-pub';a.href='vct-publicite.html';a.textContent='📢 Publicité : faites connaître votre activité';a.style.cssText='display:block;margin:16px;padding:14px;text-align:center;background:#0b5d2a;color:#fff;border-radius:30px;font-weight:bold;text-decoration:none';var f=document.querySelector('footer');if(f)f.parentNode.insertBefore(a,f);else document.body.appendChild(a);})();
 ;(function(){var a=document.getElementById('vct-pub')||document.createElement('a');a.id='vct-pub';a.href='vct-publicite.html';a.textContent='📢 Publicité : faites connaître votre activité';a.style.cssText='display:block!important;margin:16px;padding:14px;text-align:center;background:#0b5d2a;color:#fff;border-radius:30px;font-weight:bold;text-decoration:none';var h=document.querySelector('.hero');if(h)h.parentNode.insertBefore(a,h.nextSibling);else document.body.appendChild(a);})();
 ;(function(){var s=document.createElement('script');s.src='vct-compteur.js';document.head.appendChild(s);})();
+;document.addEventListener('click',function(e){
+var b=e.target.closest('a,button');
+if(!b||!/rejoindre\s*la\s*communaut/i.test(b.textContent))return;
+var c=[].find.call(document.querySelectorAll('a,button'),function(x){return /enr.le\s*gratuitement/i.test(x.textContent)});
+if(!c)return;
+e.preventDefault();e.stopImmediatePropagation();c.click();
+},true);
