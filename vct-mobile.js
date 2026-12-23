@@ -75,3 +75,12 @@ var c=[].find.call(document.querySelectorAll('a,button'),function(x){return /enr
 if(!c)return;
 e.preventDefault();e.stopImmediatePropagation();c.click();
 },true);
+;setTimeout(function(){
+var b=[].find.call(document.querySelectorAll('a,button'),function(x){return /rejoindre\s*la\s*communaut/i.test(x.textContent)});
+if(!b||document.getElementById('vct-carte'))return;
+var d=document.createElement('div');
+d.id='vct-carte';
+d.style.cssText='max-width:320px;margin:14px auto;border:3px solid #d4a017;border-radius:14px;overflow:hidden;background:#fff;color:#1d2a23;text-align:center;font-family:sans-serif';
+d.innerHTML='<div style="background:#0b5d3b;color:#fff;padding:8px;font-weight:700">VILLAGE CONNECT TOGO</div><div style="padding:10px"><b>Carte de pionnier n° 00</b> (exemple)<br>👤 Ton nom · Ton quartier<br><small>Les 50 premiers reçoivent leur carte après validation. Ce n’est pas un document officiel.</small></div>';
+b.insertAdjacentElement('afterend',d);
+},800);
