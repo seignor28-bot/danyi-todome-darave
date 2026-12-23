@@ -57,7 +57,7 @@ function dessiner() {
   x.strokeStyle = '#c99a2e'; x.lineWidth = 6; cadre(55, 192, 200, 240, 24); x.stroke();
 
   var n = val('num') ? ('000' + val('num')).slice(-4) : '0000';
-  ecrire('VCT ' + d.getFullYear() + ' ' + n, 290, 265, 'bold 58px monospace', '#2b2108', 'left', 740);
+  ecrire('DTD ' + d.getFullYear() + ' ' + n, 290, 265, 'bold 58px monospace', '#2b2108', 'left', 740);
   ecrire('TITULAIRE', 290, 322, '24px sans-serif', '#6b5a2b');
   ecrire((val('nom') || 'Votre nom').toUpperCase(), 290, 366, 'bold 40px monospace', '#2b2108', 'left', 560);
   ecrire('Quartier ' + val('q'), 290, 422, '32px sans-serif', '#2b2108', 'left', 540);
