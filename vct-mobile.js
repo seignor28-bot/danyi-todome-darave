@@ -129,3 +129,9 @@ d.innerHTML='<div style="display:flex;justify-content:space-between;align-items:
 b.insertAdjacentElement('afterend',d);
 },900);
 })();
+;setTimeout(function(){
+var p=[].find.call(document.querySelectorAll('div[style]'),function(x){return x.getAttribute('style').indexOf('repeating-linear-gradient')>-1});
+if(!p)return;
+p.style.cssText='width:48px;height:56px;border-radius:8px;border:2px solid #c99a2e;background:#f3e6c4;display:flex;align-items:center;justify-content:center;font-size:28px';
+p.textContent='👤';
+},1800);
