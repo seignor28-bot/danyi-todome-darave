@@ -111,3 +111,21 @@ d.innerHTML='<div style="display:flex;align-items:center;gap:10px;padding:14px 1
 +'<div style="padding:16px;display:flex;gap:14px;align-items:center"><div style="flex:none;width:72px;height:72px;border-radius:50%;background:#f3e6c4;border:3px solid #d4a017;display:flex;align-items:center;justify-content:center;font-size:34px">👤</div><div><div style="font-family:Georgia,serif;font-size:21px;font-weight:700;color:#06402b">Ton nom</div><div style="font-size:13px">Quartier : à toi</div><div style="margin-top:6px;display:inline-block;background:linear-gradient(120deg,#f6d77a,#c99a2e);border-radius:20px;padding:3px 12px;font-size:12px;font-weight:800">PIONNIER N° 00</div></div></div>'
 +'<div style="display:flex;justify-content:space-between;align-items:center;padding:0 16px 14px"><div style="font-size:10px;color:#6b5a2b">Carte d’exemple<br>Document non officiel</div><div style="flex:none;width:46px;height:46px;border-radius:50%;border:3px double #a3261c;color:#a3261c;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;transform:rotate(-14deg)">VCT</div></div>';
 },2800);
+;(function(){
+var s=document.createElement('style');
+s.textContent='#vct-carte{display:none!important}';
+document.head.appendChild(s);
+setTimeout(function(){
+var b=[].find.call(document.querySelectorAll('a,button'),function(x){return /rejoindre\s*la\s*communaut/i.test(x.textContent)});
+if(!b)return;
+var d=document.createElement('div');
+d.style.cssText='position:relative;z-index:9;box-sizing:border-box;width:100%;max-width:340px;aspect-ratio:1.586;margin:18px auto;padding:14px 16px;border-radius:16px;border:2px solid #c99a2e;border-top:10px solid #0b5d3b;background:linear-gradient(135deg,#fffdf6,#f7ebc4 60%,#fffaf0);box-shadow:0 14px 28px rgba(80,60,10,.3);color:#2b2108;font-family:system-ui,sans-serif;text-align:left;line-height:1.25;display:flex;flex-direction:column;justify-content:space-between';
+d.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:12px;letter-spacing:1px">VILLAGE CONNECT TOGO</b><img src="logo.png" alt="" style="width:30px;height:30px;border-radius:6px"></div>'
++'<div style="display:flex;justify-content:space-between;align-items:center"><div style="width:40px;height:30px;border-radius:6px;border:1px solid #8a6410;background:repeating-linear-gradient(0deg,transparent 0 8px,#8a6410 8px 9px),linear-gradient(135deg,#f9e08a,#c99a2e)"></div><span style="font-size:11px;font-weight:700;color:#8a6410">CARTE DE PIONNIER</span></div>'
++'<div style="font:700 19px monospace;letter-spacing:3px;text-shadow:1px 1px 0 #fff,-1px -1px 0 #c9b477">VCT 2026 0000</div>'
++'<div style="display:flex;justify-content:space-between;font-size:10px"><div>TITULAIRE<br><b style="font:700 13px monospace">TON NOM</b></div><div>ÉMISE LE<br><b style="font:700 13px monospace">12/2026</b></div></div>'
++'<div style="font:italic 12px Georgia,serif;color:#0b5d3b;text-align:center">Ensemble, connectons nos villages</div>'
++'<div style="font-size:8px;text-align:center">Exemple · Carte communautaire, ni bancaire ni officielle</div>';
+b.insertAdjacentElement('afterend',d);
+},900);
+})();
