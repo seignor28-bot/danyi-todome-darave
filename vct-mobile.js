@@ -103,3 +103,11 @@ d.querySelectorAll('[style]').forEach(function(e){
 e.setAttribute('style',e.getAttribute('style').replace(/#f5d36b|rgba\(245,211,107,\.5\)/g,'#6b4a08').replace(/#ff8a80/g,'#9b1c14').replace('rgba(255,255,255,.12)','rgba(255,255,255,.45)'));
 });
 },2200);
+;setTimeout(function(){
+var d=document.getElementById('vct-carte');
+if(!d)return;
+d.style.cssText='position:relative;z-index:9;max-width:340px;margin:20px auto;border-radius:20px;overflow:hidden;background:#fffaf0;border:1px solid #c99a2e;box-shadow:0 0 0 4px #fffaf0,0 0 0 6px #d4a017,0 16px 30px rgba(60,45,5,.25);font-family:system-ui,sans-serif;text-align:left;color:#1f2a24;line-height:1.3';
+d.innerHTML='<div style="display:flex;align-items:center;gap:10px;padding:14px 16px;background:linear-gradient(120deg,#06402b,#0f6b47);border-bottom:4px solid #e2b33c"><img src="logo.png" alt="" style="width:36px;height:36px;border-radius:50%;border:2px solid #e2b33c"><div style="color:#fff;font-size:13px;font-weight:800;letter-spacing:1px">VILLAGE CONNECT TOGO<div style="color:#f6d77a;font-size:11px;font-weight:400">Danyi Todomé Daravé</div></div></div>'
++'<div style="padding:16px;display:flex;gap:14px;align-items:center"><div style="flex:none;width:72px;height:72px;border-radius:50%;background:#f3e6c4;border:3px solid #d4a017;display:flex;align-items:center;justify-content:center;font-size:34px">👤</div><div><div style="font-family:Georgia,serif;font-size:21px;font-weight:700;color:#06402b">Ton nom</div><div style="font-size:13px">Quartier : à toi</div><div style="margin-top:6px;display:inline-block;background:linear-gradient(120deg,#f6d77a,#c99a2e);border-radius:20px;padding:3px 12px;font-size:12px;font-weight:800">PIONNIER N° 00</div></div></div>'
++'<div style="display:flex;justify-content:space-between;align-items:center;padding:0 16px 14px"><div style="font-size:10px;color:#6b5a2b">Carte d’exemple<br>Document non officiel</div><div style="flex:none;width:46px;height:46px;border-radius:50%;border:3px double #a3261c;color:#a3261c;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;transform:rotate(-14deg)">VCT</div></div>';
+},2800);
