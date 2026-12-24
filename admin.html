@@ -102,5 +102,6 @@ var L=["Code;Nom;Prénoms;Sexe;Naissance;Quartier;Catégorie;Chef de famille;Pro
 D.forEach(function(p){L.push([p.code,p.nom,p.prenoms,p.sexe,p.naissance,p.quartier,p.type,p.chef,p.profession,p.tel,p.ville,p.pays,p.statut].map(function(v){return String(v||"").replace(/;/g,",")}).join(";"))});
 var b=new Blob(["\ufeff"+L.join("\n")],{type:"text/csv"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="recensement-danyi.csv";a.click()}
 </script>
+<script src="vct-defi-admin.js"></script>
 </body>
 </html>
