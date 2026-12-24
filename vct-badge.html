@@ -33,6 +33,24 @@ function cadre(px, py, w, h, r) {
   x.arcTo(px + w, py, px + w, py + h, r); x.arcTo(px + w, py + h, px, py + h, r);
   x.arcTo(px, py + h, px, py, r); x.arcTo(px, py, px + w, py, r); x.closePath();
 }
+function filigrane() {
+  x.save(); x.translate(560, 360); x.rotate(-0.35); x.globalAlpha = 0.08;
+  x.textBaseline = 'middle';
+  ecrire('VCT', 0, 0, '900 340px Georgia,serif', '#0b5d3b', 'center', 900);
+  x.restore();
+}
+function drapeau(px, py, w) {
+  var h = w * 50 / 81, b = h / 5, carre = 3 * b;
+  x.fillStyle = '#006a4e'; x.fillRect(px, py, w, h);
+  x.fillStyle = '#ffce00'; x.fillRect(px, py + b, w, b); x.fillRect(px, py + 3 * b, w, b);
+  x.fillStyle = '#d21034'; x.fillRect(px, py, carre, carre);
+  x.fillStyle = '#fff'; x.beginPath();
+  for (var i = 0; i < 10; i++) {
+    var a = -Math.PI / 2 + i * Math.PI / 5, r = (i % 2 ? 0.14 : 0.36) * carre;
+    x.lineTo(px + carre / 2 + r * Math.cos(a), py + carre / 2 + r * Math.sin(a));
+  }
+  x.closePath(); x.fill();
+}
 function dessiner() {
   x.clearRect(0, 0, 1080, 681);
   x.save(); cadre(4, 4, 1072, 673, 44); x.clip();
@@ -40,12 +58,14 @@ function dessiner() {
   g.addColorStop(0, '#fffdf6'); g.addColorStop(0.6, '#f7ebc4'); g.addColorStop(1, '#fffaf0');
   x.fillStyle = g; x.fillRect(0, 0, 1080, 681);
   x.fillStyle = '#0b5d3b'; x.fillRect(0, 0, 1080, 34);
+  filigrane();
   x.restore();
   x.strokeStyle = '#c99a2e'; x.lineWidth = 8; cadre(4, 4, 1072, 673, 44); x.stroke();
 
   ecrire('VILLAGE CONNECT TOGO', 55, 112, 'bold 46px sans-serif', '#2b2108');
   ecrire('CARTE DE PIONNIER', 55, 158, 'bold 30px sans-serif', '#8a6410');
   if (logo.complete && logo.naturalWidth) x.drawImage(logo, 925, 60, 105, 105);
+  drapeau(890, 200, 140);
 
   x.save(); cadre(55, 192, 200, 240, 24); x.clip();
   x.fillStyle = '#f3e6c4'; x.fillRect(55, 192, 200, 240);
@@ -57,7 +77,7 @@ function dessiner() {
   x.strokeStyle = '#c99a2e'; x.lineWidth = 6; cadre(55, 192, 200, 240, 24); x.stroke();
 
   var n = val('num') ? ('000' + val('num')).slice(-4) : '0000';
-  ecrire('DTD ' + d.getFullYear() + ' ' + n, 290, 265, 'bold 58px monospace', '#2b2108', 'left', 740);
+  ecrire('DTD ' + d.getFullYear() + ' ' + n, 290, 265, 'bold 58px monospace', '#2b2108', 'left', 580);
   ecrire('TITULAIRE', 290, 322, '24px sans-serif', '#6b5a2b');
   ecrire((val('nom') || 'Votre nom').toUpperCase(), 290, 366, 'bold 40px monospace', '#2b2108', 'left', 560);
   ecrire('Quartier ' + val('q'), 290, 422, '32px sans-serif', '#2b2108', 'left', 540);
