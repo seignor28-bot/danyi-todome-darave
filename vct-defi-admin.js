@@ -13,13 +13,13 @@
   }
 
   function info(texte) {
-    var app = document.getElementById("app");
+    var app = document.getElementById("app") || document.getElementById("espace");
     if (!app) return;
     var p = document.getElementById("defiInfo");
     if (!p) {
       p = document.createElement("div");
       p.id = "defiInfo";
-      p.className = "c";
+      p.className = "c boite";
       app.insertBefore(p, app.firstChild);
     }
     p.textContent = texte;
