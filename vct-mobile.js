@@ -106,3 +106,6 @@ var vs = document.createElement('script'); vs.src = 'vct-videos.js?v=' + Date.no
   if (!c) return;
   e.preventDefault(); e.stopImmediatePropagation(); c.click();
 }, true);
+
+/* Vœux de fin d'année */
+;(function () { var s = document.createElement('script'); s.src = 'vct-voeux.js'; document.head.appendChild(s); })();
