@@ -16,7 +16,7 @@ canvas{width:100%;margin-top:10px}
 <h1>Carte de pionnier</h1>
 <input id="num" type="number" min="1" max="50" placeholder="Numéro (1 à 50)">
 <input id="nom" maxlength="28" placeholder="Prénom et nom">
-<input id="fonc" maxlength="30" placeholder="Métier ou rôle au village">
+<input id="fonc" maxlength="30" placeholder="Profession ou rôle au village">
 <select id="q"><option>N’Kouvi</option><option>Akpa</option><option>Kossifi</option><option>Nyabi</option><option>Dakoukossi</option><option>Akloboe</option><option>Nouato</option></select>
 <label>Photo (facultative)<input id="photo" type="file" accept="image/*"></label>
 <button id="ok">Télécharger la carte</button>
@@ -83,7 +83,7 @@ function dessiner() {
   ecrire((val('nom') || 'Votre nom').toUpperCase(), 290, 366, 'bold 40px monospace', '#2b2108', 'left', 560);
   ecrire('Quartier ' + val('q'), 290, 422, '32px sans-serif', '#2b2108', 'left', 540);
   if (val('fonc').trim()) {
-    ecrire('MÉTIER / RÔLE', 290, 476, '24px sans-serif', '#6b5a2b');
+    ecrire('PROFESSION / RÔLE', 290, 476, '24px sans-serif', '#6b5a2b');
     ecrire(val('fonc').trim(), 290, 520, 'bold 34px sans-serif', '#0b5d3b', 'left', 530);
   }
   ecrire('ÉMISE LE', 55, 484, '24px sans-serif', '#6b5a2b');
