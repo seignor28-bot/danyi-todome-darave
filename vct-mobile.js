@@ -67,7 +67,7 @@
     d.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:12px;letter-spacing:1px">VILLAGE CONNECT TOGO</b><img src="logo.png" alt="" style="width:30px;height:30px;border-radius:6px"></div>' +
       '<div style="display:flex;justify-content:space-between;align-items:center"><div style="width:48px;height:56px;border-radius:8px;border:2px solid #c99a2e;background:#f3e6c4;display:flex;align-items:center;justify-content:center;font-size:28px">👤</div><span style="font-size:11px;font-weight:700;color:#8a6410">CARTE DE PIONNIER</span></div>' +
       '<div style="font:700 19px monospace;letter-spacing:3px;text-shadow:1px 1px 0 #fff,-1px -1px 0 #c9b477">DTD 2026 0000</div>' +
-      '<div style="display:flex;justify-content:space-between;font-size:10px"><div>TITULAIRE<br><b style="font:700 13px monospace">TON NOM</b></div><div>ÉMISE LE<br><b style="font:700 13px monospace">12/2026</b></div></div>' +
+      '<div style="display:flex;justify-content:space-between;gap:8px;font-size:10px"><div>TITULAIRE<br><b style="font:700 13px monospace">TON NOM</b></div><div>MÉTIER / RÔLE<br><b style="font:700 13px monospace;color:#0b5d3b">TON RÔLE</b></div><div>ÉMISE LE<br><b style="font:700 13px monospace">12/2026</b></div></div>' +
       '<div style="font:italic 12px Georgia,serif;color:#0b5d3b;text-align:center">Ensemble, connectons nos villages</div>' +
       '<div style="font-size:8px;text-align:center">Exemple · Carte communautaire, ni bancaire ni officielle</div>';
     b.insertAdjacentElement('afterend', d);
