@@ -14,8 +14,8 @@ canvas{width:100%;margin-top:10px}
 </head>
 <body>
 <h1>Carte de pionnier</h1>
-<input id="num" type="number" min="1" max="50" placeholder="Numéro (1 à 50)">
 <input id="nom" maxlength="28" placeholder="Prénom et nom">
+<label>Numéro (automatique)<input id="num" type="number" min="1" max="50"></label>
 <input id="fonc" maxlength="30" placeholder="Profession ou rôle au village">
 <select id="q"><option>N’Kouvi</option><option>Akpa</option><option>Kossifi</option><option>Nyabi</option><option>Dakoukossi</option><option>Akloboe</option><option>Nouato</option></select>
 <label>Photo (facultative)<input id="photo" type="file" accept="image/*"></label>
@@ -102,6 +102,25 @@ function cachet() {
   ecrire('DANYI', 0, 48, 'bold 22px sans-serif', '#a3261c', 'center');
   x.restore();
 }
+
+/* Numéros automatiques, gardés sur ce téléphone */
+var manuel = false;
+function lire() {
+  try { return JSON.parse(localStorage.getItem('vct-numeros')) || {}; } catch (e) { return {}; }
+}
+function cle() {
+  return val('nom').normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+function numeroAuto() {
+  var r = lire(), k = cle(), max = 0;
+  if (k && r[k]) return r[k];
+  for (var i in r) max = Math.max(max, r[i]);
+  return max + 1;
+}
+function remplir() {
+  if (!manuel) document.getElementById('num').value = numeroAuto();
+}
+
 logo.onload = dessiner; logo.src = 'logo.png';
 document.getElementById('photo').addEventListener('change', function () {
   var f = this.files[0]; if (!f) return;
@@ -109,15 +128,24 @@ document.getElementById('photo').addEventListener('change', function () {
   i.onload = function () { img = i; dessiner(); };
   i.src = URL.createObjectURL(f);
 });
+document.getElementById('num').addEventListener('input', function () { manuel = true; });
+document.getElementById('nom').addEventListener('input', remplir);
 ['num', 'nom', 'fonc', 'q'].forEach(function (i) { document.getElementById(i).addEventListener('input', dessiner); });
 document.getElementById('ok').onclick = function () {
-  var n = Number(val('num')), m = document.getElementById('ok');
-  if (!(n >= 1 && n <= 50) || !val('nom').trim()) { m.textContent = 'Mettez un numéro (1 à 50) et un nom'; return; }
+  var n = Number(val('num')), m = document.getElementById('ok'), r = lire(), k = cle();
+  if (!val('nom').trim()) { m.textContent = 'Mettez un nom'; return; }
+  if (!(n >= 1 && n <= 50)) { m.textContent = 'Numéro hors limite (1 à 50)'; return; }
+  for (var p in r) {
+    if (p !== k && r[p] === n) { m.textContent = 'Numéro ' + n + ' déjà donné'; return; }
+  }
   m.textContent = 'Télécharger la carte';
   dessiner();
   var a = document.createElement('a');
   a.download = 'carte-vct-' + n + '.png'; a.href = c.toDataURL('image/png');
   document.body.appendChild(a); a.click(); a.remove();
+  r[k] = n;
+  try { localStorage.setItem('vct-numeros', JSON.stringify(r)); } catch (e) {}
+  manuel = false;
 };
 function simple(t) { return t.toLowerCase().replace(/[^a-z]/g, ''); }
 var recu = new URLSearchParams(location.hash.slice(1));
@@ -127,6 +155,7 @@ if (recu.get('q')) {
     if (simple(o.value) === simple(recu.get('q'))) document.getElementById('q').value = o.value;
   });
 }
+remplir();
 dessiner();
 </script>
 </body>
