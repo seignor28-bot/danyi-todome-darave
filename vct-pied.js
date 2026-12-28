@@ -118,9 +118,9 @@
     }
   }
 
-  // Ajoute le lien « Conseil aux PME » juste après « Mentions légales »
-  function ajouterLienConseil() {
-    if (document.getElementById("vct-lien-conseil")) return;
+  // Ajoute un lien juste après « Mentions légales »
+  function ajouterLien(id, adresse, libelle) {
+    if (document.getElementById(id)) return;
     var liens = document.querySelectorAll("a");
     var ref = null;
     for (var i = 0; i < liens.length; i++) {
@@ -128,10 +128,10 @@
     }
     if (!ref || !ref.parentNode) return;
     var a = ref.cloneNode(false);
-    a.id = "vct-lien-conseil";
-    a.setAttribute("href", "vct-conseil.html");
+    a.id = id;
+    a.setAttribute("href", adresse);
     a.removeAttribute("target");
-    a.textContent = "Conseil aux PME";
+    a.textContent = libelle;
     ref.parentNode.insertBefore(document.createTextNode(" "), ref.nextSibling);
     ref.parentNode.insertBefore(a, ref.nextSibling.nextSibling);
   }
@@ -143,7 +143,8 @@
     try {
       corriger();
       nettoyerPied();
-      ajouterLienConseil();
+      ajouterLien("vct-lien-conseil", "vct-conseil.html", "Conseil aux PME");
+      ajouterLien("vct-lien-vie-privee", "vct-vie-privee.html", "Votre vie privée");
     } catch (err) {}
     enCours = false;
   }
