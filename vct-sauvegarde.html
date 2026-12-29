@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>VCT – Sauvegarde des données</title>
+<style>
+:root{color-scheme:light;--fond:#f4f8f4;--texte:#14301f;--vert:#0f5132;--or:#d4a017}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--fond:#0f1a13;--texte:#e8f1ea;--vert:#1b7a4b}}
+body{margin:0;background:var(--fond);color:var(--texte);font:17px/1.5 system-ui,sans-serif;padding:20px;max-width:480px;margin:auto}
+h1{font-size:1.35rem;border-bottom:4px solid var(--or);padding-bottom:8px}
+input,button{box-sizing:border-box;width:100%;font:inherit;padding:13px;margin:6px 0;border-radius:8px;border:1px solid #8a9a8f}
+button{background:var(--vert);color:#fff;border:0;font-weight:600}
+button:disabled{opacity:.6}
+#journal{white-space:pre-line}
+</style>
+</head>
+<body>
+<h1>Sauvegarde des données VCT</h1>
+<p>Cette page lit les données et ne modifie rien. Gardez le fichier téléchargé pour vous seul.</p>
+<input id="email" type="email" placeholder="E-mail administrateur" autocomplete="username">
+<input id="mdp" type="password" placeholder="Mot de passe" autocomplete="current-password">
+<button id="go">Sauvegarder mes données</button>
+<p id="journal" role="status"></p>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,getDocs,getDoc,doc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const $=id=>document.getElementById(id);
+const dire=t=>$("journal").textContent+=t+"\n";
+let app;
+
+// Reprend la configuration Firebase d'une page admin déjà en ligne
+async function config(){
+  for(const page of ["vct-memoire-admin.html","vct-agenda-admin.html","vct-live-admin.html"]){
+    const r=await fetch(page,{cache:"no-store"});
+    if(!r.ok) continue;
+    const code=await r.text();
+    const lire=c=>(code.match(new RegExp(c+"[\"']?\\s*:\\s*[\"']([^\"']+)[\"']"))||[])[1];
+    const cfg={apiKey:lire("apiKey"),authDomain:lire("authDomain"),projectId:lire("projectId"),appId:lire("appId")};
+    if(cfg.apiKey&&cfg.projectId) return cfg;
+  }
+  throw new Error("configuration Firebase introuvable");
+}
+
+// Liste connue, complétée par les noms trouvés dans les fichiers du site
+async function collections(){
+  const noms=new Set(["admins","villages","enrolements","contributions","annonces","hebergements","reservations",
+    "memoire_propositions","memoire_publique","memoire_photos","partenaires_demandes","live_posts","live_annonces",
+    "live_interactions","live_votes","live_propositions","live_agenda","live_agenda_contacts","notes_avis"]);
+  try{
+    const r=await fetch("https://api.github.com/repos/seignor28-bot/danyi-todome-darave/contents");
+    const fichiers=(await r.json()).filter(f=>/\.(html|js)$/.test(f.name));
+    for(const f of fichiers){
+      const code=await (await fetch(encodeURIComponent(f.name))).text();
+      for(const m of code.matchAll(/\b(?:collection|doc)\s*\(\s*(?:(?:db|firestore)\s*,\s*)?["']([A-Za-z0-9_-]+)["']/g)) noms.add(m[1]);
+    }
+  }catch(e){dire("Recherche d'autres rubriques impossible, liste connue utilisée.");}
+  return [...noms];
+}
+
+$("go").onclick=async()=>{
+  $("go").disabled=true;
+  $("journal").textContent="";
+  try{
+    dire("Connexion…");
+    app=app||initializeApp(await config());
+    await signInWithEmailAndPassword(getAuth(app),$("email").value.trim(),$("mdp").value);
+    const db=getFirestore(app);
+    const donnees={},refus=[];
+    let total=0;
+    for(const nom of await collections()){
+      try{
+        let docs;
+        if(nom==="admins"){
+          const d=await getDoc(doc(db,"admins",getAuth(app).currentUser.uid));
+          docs=d.exists()?[d]:[];
+        }else docs=(await getDocs(collection(db,nom))).docs;
+        donnees[nom]=Object.fromEntries(docs.map(d=>[d.id,d.data()]));
+        total+=docs.length;
+        if(docs.length) dire(nom+" : "+docs.length);
+      }catch(e){refus.push(nom);}
+    }
+    const jour=new Date().toISOString().slice(0,10);
+    const lien=document.createElement("a");
+    lien.href=URL.createObjectURL(new Blob([JSON.stringify({date:jour,nonLues:refus,donnees},null,1)],{type:"application/json"}));
+    lien.download="vct-donnees-"+jour+".json";
+    lien.click();
+    dire("\nTerminé : "+total+" fiches téléchargées.");
+    if(refus.length) dire("Non lues : "+refus.join(", "));
+  }catch(e){dire("Échec : "+(e.code||e.message));}
+  $("go").disabled=false;
+};
+</script>
+</body>
+</html>
